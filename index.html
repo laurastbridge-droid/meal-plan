@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meal plan</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171615" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meals">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no"><text y=%22.9em%22 font-size=%2290%22>🥘</text></svg>">
+<style>
+:root{--bg:#f6f3ee;--ink:#2a2825;--mute:#8d867c;--line:#e3ddd2;--acc:#718068;--on:#fff;--card:#fffdfa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171615;--ink:#ece7df;--mute:#8f8981;--line:#2e2b28;--acc:#9db391;--on:#171615;--card:#211f1d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171615;--ink:#ece7df;--mute:#8f8981;--line:#2e2b28;--acc:#9db391;--on:#171615;--card:#211f1d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 "Hiragino Sans","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:720px;margin:0 auto;padding:44px 22px 90px}
+h1{font-weight:300;font-size:2.5rem;letter-spacing:-.015em;line-height:1.1;margin:.2em 0 .5em}
+h2{font-weight:400;font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:4.5em 0 1.2em;display:flex;align-items:center;gap:16px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+h3{font-weight:400;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin:2.6em 0 .3em}
+.sub{color:var(--mute);font-size:.8rem;letter-spacing:.1em}
+.note{border-left:2px solid var(--acc);padding:2px 0 2px 16px;color:var(--mute);font-size:.9rem;margin:22px 0}
+.note b{color:var(--ink);font-weight:400}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:560px}
+th,td{text-align:left;padding:14px 14px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:400;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding-top:0}
+td:first-child{font-weight:400;white-space:nowrap;color:var(--mute)}
+td.g,tr.g>td{opacity:.32}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:14px 0;z-index:5;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#count{font-weight:400;font-size:.8rem;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.prog{flex:1;min-width:100px;height:2px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+button{font:400 .72rem "Hiragino Sans","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:hover{color:var(--ink);border-color:var(--ink)}
+.list label{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:.95rem}
+.list input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:1.5px solid var(--mute);border-radius:50%;display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.list input::after{content:"";width:9px;height:5px;border-left:2px solid var(--on);border-bottom:2px solid var(--on);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.list input:checked{background:var(--acc);border-color:var(--acc)}
+.list input:checked::after{opacity:1}
+.list .it{display:flex;flex:1;justify-content:space-between;align-items:baseline;gap:12px}
+.list .nm{flex:1;min-width:0}
+.list small{flex:0 1 46%;font-size:.74rem;line-height:1.4;letter-spacing:.02em;color:var(--mute);text-align:right}
+.list input:checked+span .nm{text-decoration:line-through;color:var(--mute)}
+.list input:checked+span small{opacity:.5}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:18px 0;font-weight:400;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--mute);font-weight:300;font-size:1.2rem}
+details[open] summary::after{content:"–"}
+details>*:last-child{margin-bottom:18px}
+details p{margin:.45em 0}
+.kcal{color:var(--mute);font-size:.8rem;letter-spacing:.04em}
+.meal{font-weight:400;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin:1.5em 0 .1em}
+
+h2{margin-top:5.5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+.card th{padding-top:14px}
+.card tr:last-child td{border-bottom:none}
+.card td:first-child{padding-left:0}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin:16px 0}
+.grp h3{margin:16px 0 4px}
+.grp label:last-child{border-bottom:none}
+.note{background:var(--card);border:1px solid var(--line);border-left:2px solid var(--acc);border-radius:12px;padding:14px 18px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 18px;margin:12px 0}
+details[open]{padding-bottom:4px}
+.bar{padding:12px 0}
+.list label{padding:7px 0;font-size:.92rem}
+.grp{padding:2px 18px}
+.grp h3{margin:14px 0 2px}
+.grp.done h3{color:var(--mute)}
+.meal .kcal{text-transform:none;letter-spacing:.02em;margin-left:8px;font-weight:300}
+.grp.done h3.tog{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0;padding:14px 0;user-select:none}
+.grp.done h3.tog::after{content:"–";font-size:1.2rem;font-weight:300;letter-spacing:0}
+.grp.done.shut h3.tog::after{content:"+"}
+.cook{margin:10px 0 6px}
+td[data-cook].done{color:var(--mute)}
+td[data-cook].done::before{content:"✓ ";color:var(--acc);font-weight:400}
+.cook.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.cstat{margin-left:auto;margin-right:12px;color:var(--acc);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+html{-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:contain}
+button,label,summary,input{touch-action:manipulation}
+.list label,summary,button{-webkit-user-select:none;user-select:none}
+main{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
+#sync{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#a2hs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.85rem;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+#a2hs[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="sub">Week 49 · 30 November – 6 December</div>
+<h1>Weekly menu</h1>
+
+
+<div class="wrap card"><table>
+<tr><th>Day</th><th>Breakfast / brunch</th><th>Lunch</th><th>Dinner</th></tr>
+<tr><td>Mon 30</td><td class="g">Skipped – big lunch out</td><td class="g">Big lunch out</td><td class="g">Wine tasting</td></tr>
+<tr><td>Tue 1</td><td data-cook="tue-eggs">Turkish eggs with sourdough</td><td class="g">Combined with brunch</td><td data-cook="tue-prawns">Garlic and tomato prawns (cooked Sunday)</td></tr>
+<tr><td>Wed 2</td><td>Skyr, oats &amp; pear</td><td class="g">No lunch</td><td data-cook="wed-onigiri">Onigiri &amp; sunomono</td></tr>
+<tr><td>Thu 3</td><td class="g">Skipped – big lunch out</td><td class="g">Big lunch out</td><td class="g">Open – decide on Thursday</td></tr>
+<tr><td>Fri 4</td><td>Eggs, toast &amp; pear</td><td data-cook="fri-couscous">Moroccan chicken couscous</td><td data-cook="fri-frittata">Spinach and ricotta frittata</td></tr>
+<tr><td>Sat 5</td><td data-cook="sat-shakshuka">Shakshuka with feta</td><td class="g">Combined with brunch</td><td class="g">Open – decide on Saturday</td></tr>
+<tr><td>Sun 6</td><td>Eggs, toast &amp; apple</td><td data-cook="sun-pasta">Creamy chicken and mushroom pasta</td><td data-cook="sun-salad">Warm chickpea and seitan salad</td></tr>
+</table></div>
+<p class="sub">Greyed out = nothing to prep (eating out, skipped, or lunch combined with brunch).</p>
+
+<h2>Shopping list</h2>
+<div class="bar">
+<strong id="count">0/58</strong><span id="sync"></span>
+<div class="prog"><i id="pbar"></i></div>
+<button id="copy">Copy list</button>
+<button id="reset">Reset</button>
+</div>
+<div class="list" id="list"></div>
+<p class="sub">Quantities are for two people. Some products will have leftovers because of standard supermarket pack sizes.</p>
+
+<h2>Recipes &amp; portions</h2>
+<p class="sub">All quantities are for two people. Calories and protein are per person.</p>
+
+<details><summary>Monday – Big lunch out</summary>
+<p>No breakfast. Have a proper lunch out, then wine tasting for dinner.</p></details>
+
+<details><summary>Tuesday – Turkish eggs &amp; garlic prawns</summary>
+<p class="kcal">≈ 680 kcal · 40 g protein</p>
+<p><b>Ingredients:</b> 4 eggs, 400 g Greek yoghurt, 160 g sourdough, 10 g olive oil, 200 g cucumber, 2 pears and 2 cappuccinos.</p>
+<p>Bring the yoghurt to room temperature and mix with crushed garlic and salt. Poach the eggs for 3–4 minutes. Warm the olive oil with Aleppo pepper and smoked paprika. Serve over the yoghurt with fresh dill and toasted sourdough.</p>
+<button class="cook" type="button" data-cook="tue-eggs">Mark as cooked</button>
+<div class="meal">Dinner – Garlic and tomato prawns <span class="kcal">~450 kcal · 35 g protein</span></div>
+<p>360 g prawns, 400 g chopped tomatoes, 120 g sourdough and 20 g olive oil.</p>
+<p><b>Cook today:</b> gently fry sliced garlic and chilli in olive oil. Add the tomatoes and simmer for 10 minutes. Add the prawns for the final 3–5 minutes, until cooked through. Cool quickly, within an hour or two, and keep in the fridge in a sealed container.</p>
+<p><b>Tuesday:</b> reheat gently until piping hot, finish with parsley and lemon and serve with toasted sourdough.</p>
+<button class="cook" type="button" data-cook="tue-prawns">Mark as cooked</button></details>
+
+<details><summary>Wednesday – Japanese night</summary>
+<div class="meal">Breakfast</div>
+<p>Skyr, oats and pear: 340 g skyr, 60 g oats, 2 pears <span class="kcal">· ~300 kcal</span></p>
+<div class="meal">Lunch</div>
+<p>None planned.</p>
+<div class="meal">Dinner – Onigiri &amp; sunomono</div>
+<p>Six onigiri for two people, using 200 g dry Japanese rice.</p>
+<div class="wrap"><table>
+<tr><th>Filling</th><th>Preparation</th></tr>
+<tr><td>Salmon</td><td>Sear 100 g salmon with ginger and soy sauce. Flake with spring onion and sesame.</td></tr>
+<tr><td>Tuna mayo</td><td>Mix 80 g drained tuna with 15 g Japanese mayonnaise and soy sauce.</td></tr>
+<tr><td>Miso aubergine</td><td>Sauté 150 g diced aubergine in 5 g sesame oil. Add 15 g miso, 10 ml mirin and ginger. Reduce until sticky.</td></tr>
+</table></div>
+<p>Rinse and cook the rice, then shape the onigiri while warm using damp, lightly salted hands. Wrap with nori immediately before serving.</p>
+<p><b>Sunomono:</b> Thinly slice one cucumber, lightly salt for 10 minutes and squeeze out the excess water. Dress with 30 ml rice vinegar, 5 g sugar and sesame seeds.</p>
+<p class="kcal">Dinner: approximately 650–700 kcal per person.</p>
+<button class="cook" type="button" data-cook="wed-onigiri">Mark as cooked</button></details>
+
+<details><summary>Thursday – Big lunch out</summary>
+<p>No breakfast, and lunch is out. Dinner is open: decide on the day.</p></details>
+
+<details><summary>Friday – Moroccan chicken lunch</summary>
+<div class="meal">Breakfast <span class="kcal">~330 kcal · 15 g protein</span></div>
+<p>4 eggs, 80 g sourdough and 2 pears.</p>
+<div class="meal">Lunch – Moroccan chicken couscous <span class="kcal">~650 kcal · 50 g protein</span></div>
+<p>300 g chicken, 160 g couscous, 160 g chickpeas, 200 g carrots, 200 g courgettes and 20 g olive oil.</p>
+<p>Marinate the chicken with cumin, turmeric, coriander, garlic and lemon. Sear until golden and fully cooked. Sauté the vegetables and toss with the couscous, chickpeas and fresh mint.</p>
+<button class="cook" type="button" data-cook="fri-couscous">Mark as cooked</button>
+<div class="meal">Dinner – Spinach and ricotta frittata <span class="kcal">~450 kcal · 38 g protein</span></div>
+<p>4 eggs, 200 g ricotta, 300 g spinach, 80 g sourdough and 10 g olive oil.</p>
+<p>Wilt the spinach with garlic. Add beaten eggs and dollops of ricotta. Season with nutmeg and black pepper. Cook gently, then finish under the grill until set.</p>
+<button class="cook" type="button" data-cook="fri-frittata">Mark as cooked</button>
+<p class="kcal">Daily total: approximately 1,430 kcal · about 100 g protein.</p></details>
+
+<details><summary>Saturday – Shakshuka brunch</summary>
+<p>4 eggs, 500 g chopped tomatoes, 200 g red pepper, 80 g feta, 160 g sourdough, 10 g olive oil and 2 cappuccinos.</p>
+<p>Sauté the peppers with garlic, cumin, smoked paprika and harissa. Add tomatoes and simmer for 15 minutes. Make two wells, crack in the eggs and cover until cooked. Finish with feta and fresh coriander.</p>
+<button class="cook" type="button" data-cook="sat-shakshuka">Mark as cooked</button>
+<p class="kcal">Brunch: approximately 650 kcal · 30–35 g protein.</p>
+<div class="meal">Dinner</div>
+<p>Open: restaurant or something simple. Decide on Saturday, depending on your plans.</p></details>
+
+<details><summary>Sunday – Italian cooking day</summary>
+<div class="meal">Breakfast <span class="kcal">~320 kcal · 15 g protein</span></div>
+<p>4 eggs, 80 g sourdough and 2 apples.</p>
+<div class="meal">Lunch – Creamy chicken and mushroom pasta <span class="kcal">~700 kcal · 55 g protein</span></div>
+<p>200 g pasta, 300 g chicken, 500 g mushrooms, 100 g ricotta and 20 g olive oil.</p>
+<p>Sear the chicken separately until golden and cooked through. Brown the mushrooms over high heat with garlic and thyme. Add ricotta and pasta cooking water to create a silky sauce. Toss with the pasta and chicken, finishing with black pepper and lemon zest.</p>
+<button class="cook" type="button" data-cook="sun-pasta">Mark as cooked</button>
+<div class="meal">Dinner – Warm chickpea and seitan salad <span class="kcal">~400 kcal · 40 g protein</span></div>
+<p>260 g seitan, 240 g chickpeas, 100 g spinach, 200 g cherry tomatoes and 10 g olive oil.</p>
+<p>Sear the seitan with smoked paprika and cumin. Add chickpeas and tomatoes, then fold through the spinach. Finish with lemon and parsley.</p>
+<button class="cook" type="button" data-cook="sun-salad">Mark as cooked</button>
+<p class="kcal">Daily total: approximately 1,400–1,450 kcal · 100–115 g protein.</p></details>
+
+<h2>Meal prep</h2>
+<p>You don’t need a massive Sunday meal-prep session this week.</p>
+<div class="wrap card"><table>
+<tr><th>When</th><th>Preparation</th></tr>
+<tr><td>Today (Sunday)</td><td>Cook the garlic prawns, cool quickly and keep in the fridge for Tuesday. Wash vegetables.</td></tr>
+<tr><td>Thursday evening</td><td>Prepare Friday’s couscous lunch</td></tr>
+<tr><td>Weekend</td><td>Cook fresh</td></tr>
+</table></div>
+<p>Refrigerate prepared meals promptly at 4°C or below. Cool cooked rice within an hour, refrigerate and use within 24 hours. Prepare the onigiri fresh on Wednesday.</p>
+<div class="note"><b>A note on calories:</b> these are approximate values, not exact nutritional calculations. Monday, Thursday and Saturday include meals out or open meals, so their daily totals can’t be predicted reliably. On brunch days, eat again if you’re hungry, especially before drinking wine.</div>
+</main>
+<div id="a2hs" hidden><span>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span><button id="a2hsx" type="button">Got it</button></div>
+<script>
+const DATA={
+"Fruit & vegetables":["250 g cherry tomatoes","2 cucumbers","2 red peppers","1 aubergine","2 courgettes","500 g mushrooms","400 g spinach","2 carrots","2 onions","1 bunch spring onions","2 garlic bulbs","Fresh ginger","4 lemons","6 pears","2 apples","Fresh parsley, coriander, mint and dill"],
+"Fish, meat & plant proteins":["150 g salmon","1 tin tuna in spring water","360 g peeled prawns","600 g chicken breast","250 g seitan","2 tins chickpeas"],
+"Dairy & eggs":["20 eggs","500 g natural skyr","400 g Greek yoghurt","300 g ricotta","100 g feta","Milk for coffee"],
+"Bread, grains & pasta":["2 small sourdough loaves","200 g Japanese short-grain rice","200 g couscous","200 g pasta","60 g rolled oats"],
+"Japanese ingredients":["Nori sheets","White miso paste","Mirin","Rice vinegar","Soy sauce","Japanese mayonnaise","Sesame oil","Sesame seeds"],
+"Pantry & spices – check before buying":["Extra virgin olive oil","3 tins chopped tomatoes","Smoked paprika","Cumin","Ground coriander","Turmeric","Harissa","Aleppo pepper or chilli flakes","Black pepper","Salt"]
+};
+const USE={"250 g cherry tomatoes": "Sun chickpea salad", "2 cucumbers": "Tue Turkish eggs · Wed sunomono", "2 red peppers": "Sat shakshuka", "1 aubergine": "Wed miso aubergine onigiri", "2 courgettes": "Fri Moroccan couscous", "500 g mushrooms": "Sun creamy chicken pasta", "400 g spinach": "Fri frittata · Sun chickpea salad", "2 carrots": "Fri Moroccan couscous", "2 onions": "General cooking", "1 bunch spring onions": "Wed salmon onigiri", "2 garlic bulbs": "Turkish eggs · prawns · couscous · frittata · shakshuka · pasta", "Fresh ginger": "Wed salmon & aubergine onigiri", "4 lemons": "Tue prawns · Fri couscous · Sun pasta & salad", "6 pears": "Tue Turkish eggs · Wed skyr & oats · Fri eggs & toast", "2 apples": "Sun eggs & toast", "Fresh parsley, coriander, mint and dill": "Dill Tue eggs · parsley Tue prawns, Sun salad · mint Fri couscous · coriander Sat shakshuka", "150 g salmon": "Wed salmon onigiri", "1 tin tuna in spring water": "Wed tuna mayo onigiri", "360 g peeled prawns": "Tue garlic prawns – cook today", "600 g chicken breast": "Fri Moroccan couscous · Sun creamy pasta", "250 g seitan": "Sun chickpea salad", "2 tins chickpeas": "Fri couscous · Sun chickpea salad", "20 eggs": "Tue Turkish eggs · Fri breakfast & frittata · Sat shakshuka · Sun breakfast", "500 g natural skyr": "Wed skyr & oats", "400 g Greek yoghurt": "Tue Turkish eggs", "300 g ricotta": "Fri frittata · Sun creamy pasta", "100 g feta": "Sat shakshuka", "Milk for coffee": "Cappuccinos (Tue, Sat)", "2 small sourdough loaves": "Tue eggs & prawns · Fri · Sat shakshuka · Sun toast", "200 g Japanese short-grain rice": "Wed onigiri", "200 g couscous": "Fri Moroccan couscous", "200 g pasta": "Sun creamy chicken pasta", "60 g rolled oats": "Wed skyr & oats", "Nori sheets": "Wed onigiri", "White miso paste": "Wed miso aubergine onigiri", "Mirin": "Wed miso aubergine onigiri", "Rice vinegar": "Wed sunomono", "Soy sauce": "Wed onigiri", "Japanese mayonnaise": "Wed tuna mayo onigiri", "Sesame oil": "Wed miso aubergine onigiri", "Sesame seeds": "Wed salmon onigiri · sunomono", "Extra virgin olive oil": "Almost every recipe", "3 tins chopped tomatoes": "Tue prawns · Sat shakshuka", "Smoked paprika": "Tue Turkish eggs · Sat shakshuka · Sun chickpea salad", "Cumin": "Fri couscous · Sat shakshuka · Sun chickpea salad", "Ground coriander": "Fri Moroccan couscous", "Turmeric": "Fri Moroccan couscous", "Harissa": "Sat shakshuka", "Aleppo pepper or chilli flakes": "Tue Turkish eggs & prawns", "Black pepper": "Fri frittata · Sun creamy pasta", "Salt": "Almost every recipe"};
+const KEY="meal-plan-w1-v3";let st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){st={}}
+let ck={};try{ck=JSON.parse(localStorage.getItem(KEY+"-cooked")||"{}")}catch(e){ck={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+"-cooked",JSON.stringify(ck))}catch(e){}
+ if(window.__push)window.__push(st,ck)};
+const box=document.getElementById("list");
+let basketOpen=false;try{basketOpen=localStorage.getItem(KEY+"-open")==="1"}catch(e){}
+const ALL=[];let n=0;
+for(const [g,items] of Object.entries(DATA))for(const it of items)ALL.push({id:"i"+(n++),name:it,g});
+function row(o,done){
+ const l=document.createElement("label");
+ const c=document.createElement("input");c.type="checkbox";c.checked=done;
+ const s=document.createElement("span");s.className="it";
+ const nm=document.createElement("span");nm.className="nm";nm.textContent=o.name;s.appendChild(nm);
+ if(USE[o.name]){const m=document.createElement("small");m.textContent=USE[o.name];s.appendChild(m);}
+ c.onchange=()=>{c.checked?st[o.id]=1:delete st[o.id];save();render()};
+ l.append(c,s);return l;
+}
+function card(title,cls){
+ const g=document.createElement("div");g.className="grp"+(cls?" "+cls:"");
+ const h=document.createElement("h3");h.textContent=title;g.appendChild(h);return g;
+}
+function render(){
+ box.textContent="";
+ for(const g of Object.keys(DATA)){
+  const left=ALL.filter(o=>o.g===g&&!st[o.id]);
+  if(!left.length)continue;
+  const c=card(g);left.forEach(o=>c.appendChild(row(o,false)));box.appendChild(c);
+ }
+ const done=ALL.filter(o=>st[o.id]);
+ if(done.length<ALL.length===false){const p=document.createElement("p");p.className="sub";p.textContent="Everything’s in the basket.";box.appendChild(p)}
+ if(done.length){
+  const c=card("In the basket · "+done.length,"done");
+  const h=c.firstChild;h.classList.add("tog");h.setAttribute("role","button");h.tabIndex=0;h.setAttribute("aria-expanded",String(basketOpen));
+  h.onclick=()=>{basketOpen=!basketOpen;try{localStorage.setItem(KEY+"-open",basketOpen?"1":"0")}catch(e){}render()};
+  h.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();h.onclick()}};
+  if(basketOpen)done.forEach(o=>c.appendChild(row(o,true)));else c.classList.add("shut");
+  box.appendChild(c)}
+ upd();
+}
+function upd(){
+ const d=ALL.filter(o=>st[o.id]).length;
+ document.getElementById("count").textContent=d+"/"+ALL.length;
+ document.getElementById("pbar").style.width=(100*d/ALL.length)+"%";
+ renderCook();
+}
+function renderCook(){
+ document.querySelectorAll("td[data-cook]").forEach(t=>t.classList.toggle("done",!!ck[t.dataset.cook]));
+ document.querySelectorAll("button.cook").forEach(b=>{const on=!!ck[b.dataset.cook];b.classList.toggle("on",on);b.textContent=on?"✓ Cooked":"Mark as cooked"});
+ document.querySelectorAll("details").forEach(d=>{
+  const bs=[...d.querySelectorAll("button.cook")];if(!bs.length)return;
+  const n=bs.filter(b=>ck[b.dataset.cook]).length;
+  let e=d.querySelector(".cstat");
+  if(!e){e=document.createElement("span");e.className="cstat";d.querySelector("summary").appendChild(e)}
+  e.textContent=n===bs.length?"✓ cooked":(n?n+"/"+bs.length+" cooked":"");
+ });
+}
+document.querySelectorAll("button.cook").forEach(b=>b.onclick=()=>{ck[b.dataset.cook]?delete ck[b.dataset.cook]:ck[b.dataset.cook]=1;save();renderCook()});
+render();
+window.__getTicks=()=>st;
+window.__getCooked=()=>ck;
+window.__applyRemote=(t,c)=>{
+ st=(t&&typeof t==="object")?JSON.parse(JSON.stringify(t)):{};
+ ck=(c&&typeof c==="object")?JSON.parse(JSON.stringify(c)):{};
+ try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+"-cooked",JSON.stringify(ck))}catch(e){}
+ render();
+};
+document.getElementById("reset").onclick=()=>{st={};save();render()};
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+try{
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+ const hint=document.getElementById("a2hs");
+ if(ios&&!standalone&&localStorage.getItem("a2hs-seen")!=="1"){
+  hint.hidden=false;
+  document.getElementById("a2hsx").onclick=()=>{hint.hidden=true;try{localStorage.setItem("a2hs-seen","1")}catch(e){}};
+ }
+}catch(e){}
+document.getElementById("copy").onclick=function(){
+ let txt="";for(const [g,items] of Object.entries(DATA)){txt+=g+"\n"+items.map(i=>"- "+i).join("\n")+"\n\n"}
+ const done=()=>{this.textContent="Copied ✓";setTimeout(()=>this.textContent="Copy list",1500)};
+ const fb=()=>{try{const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}catch(e){}};
+ try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}
+};
+</script>
+<script type="module">
+/* Firebase web app config (Realtime Database). */
+const cfg={
+ apiKey:"AIzaSyDv_MoADs2pSnW_uLxgttswsfWutMSQr3A",
+ authDomain:"groceries-24256.firebaseapp.com",
+ databaseURL:"https://groceries-24256-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"groceries-24256",
+ storageBucket:"groceries-24256.firebasestorage.app",
+ messagingSenderId:"281847521470",
+ appId:"1:281847521470:web:08f1fd09cdc83568e7feef"
+};
+/* Realtime Database rules:
+{ "rules": { "mealplan": { "week1": { ".read": true, ".write": true } } } }
+*/
+const say=t=>{const e=document.getElementById("sync");if(e)e.textContent=t};
+say("Connecting");
+try{
+ const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+ const {getDatabase,ref,onValue,set}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
+ const db=getDatabase(initializeApp(cfg));
+ const r=ref(db,"mealplan/week1");
+ window.__push=(t,c)=>set(r,{u:Date.now(),v:3,ticks:t,cooked:c}).catch(()=>say("Offline"));
+ onValue(ref(db,".info/connected"),s=>say(s.val()?"Synced":"Offline"));
+ onValue(r,s=>{
+  if(s.exists()){const d=s.val()||{};d.v===3?window.__applyRemote(d.ticks,d.cooked):window.__applyRemote({},{})}
+  else{const t=window.__getTicks(),c=window.__getCooked();if(Object.keys(t).length||Object.keys(c).length)window.__push(t,c)}
+ },()=>say("Offline"));
+}catch(e){say("Offline")}
+</script>
+</body>
+</html>
