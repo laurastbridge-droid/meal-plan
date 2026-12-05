@@ -112,122 +112,31 @@ body.tr .trk{display:block}
 .hd i{font-style:normal;width:17px;height:17px;border-radius:50%;border:1.3px solid var(--mute);color:var(--mute);font-size:.56rem;display:grid;place-items:center;opacity:.7}
 .hd i.on{background:var(--acc);border-color:var(--acc);color:var(--on);opacity:1}
 .hc{width:28px;text-align:right;font-size:.8rem;color:var(--mute);font-variant-numeric:tabular-nums}
+#upd{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+#upd textarea{width:100%;min-height:44vh;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+#updmsg{font-size:.82rem;color:var(--warn);margin:8px 0 0;min-height:1.2em}
+.btnrow{display:flex;gap:8px;margin:10px 0}
+.pill{font:400 .72rem "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:none;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer}
+.pill.fill{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.need,.day li .need,summary .need{font-size:.72rem;line-height:1.5;font-weight:400;gap:0}
 </style>
 </head>
 <body>
-<header class="top"><div><b>Week 50</b><span>7 – 13 Dec</span></div><span id="sync" class="sync off">Connecting</span></header>
+<header class="top"><div id="wk"></div><span id="sync" class="sync off">Connecting</span></header>
 <main>
 <section class="tab on" id="t0">
 <h2 class="pt">Weekly menu</h2>
 <p class="kcal pn" id="trkline" hidden><span id="trktxt"></span> · <button class="link" id="histbtn" type="button">History</button></p>
-<div class="day" data-date="2026-12-07"><h4>Mon<small>7</small></h4><ul><li class=""><i>Breakfast</i><span>Skyr, apple &amp; cinnamon</span></li><li class="" data-cook="mon-l"><i>Lunch</i><span>Lemon chicken with barley &amp; fennel<em>to go</em></span></li><li class="" data-cook="mon-d"><i>Dinner</i><span>Stewed cod with chickpeas</span></li></ul></div>
-<div class="day" data-date="2026-12-08"><h4>Tue<small>8</small></h4><ul><li class=""><i>Breakfast</i><span>Ricotta toast &amp; kiwi</span></li><li class="" data-cook="tue-l"><i>Lunch</i><span>Lentil dal with tofu &amp; rice</span></li><li class="" data-cook="tue-d"><i>Dinner</i><span>Leek &amp; spinach frittata</span></li></ul></div>
-<div class="day" data-date="2026-12-09"><h4>Wed<small>9</small></h4><ul><li class=""><i>Breakfast</i><span>Yoghurt, banana &amp; almonds</span></li><li class="" data-cook="wed-l"><i>Lunch</i><span>Bulgur with harissa seitan<em>to go</em></span></li><li class="" data-cook="wed-d"><i>Dinner</i><span>Miso salmon with broccoli</span></li></ul></div>
-<div class="day" data-date="2026-12-10"><h4>Thu<small>10</small></h4><ul><li class=""><i>Breakfast</i><span>Skyr, pear &amp; cocoa</span></li><li class="" data-cook="thu-l"><i>Lunch</i><span>Pasta e fagioli with rosemary<em>to go</em></span></li><li class="" data-cook="thu-d"><i>Dinner</i><span>Prawns, courgettes &amp; yoghurt cream</span></li></ul></div>
-<div class="day" data-date="2026-12-11"><h4>Fri<small>11</small></h4><ul><li class=""><i>Breakfast</i><span>Eggs, toast &amp; orange</span></li><li class="" data-cook="fri-l"><i>Lunch</i><span>Crispy rice with tofu &amp; broccoli</span></li><li class="" data-cook="fri-d"><i>Dinner</i><span>Baked ricotta with mushrooms</span></li></ul></div>
-<div class="day" data-date="2026-12-12"><h4>Sat<small>12</small></h4><ul><li class=""><i>Breakfast</i><span>Kiwi porridge</span></li><li class="" data-cook="sat-l"><i>Lunch</i><span>Chicken cacciatore with bulgur</span></li><li class="" data-cook="sat-d"><i>Dinner</i><span>Warm hummus &amp; eggs</span></li></ul></div>
-<div class="day" data-date="2026-12-13"><h4>Sun<small>13</small></h4><ul><li class=""><i>Breakfast</i><span>Toast, skyr &amp; apple</span></li><li class="" data-cook="sun-l"><i>Lunch</i><span>Pasta with white seitan ragù</span></li><li class="" data-cook="sun-d"><i>Dinner</i><span>Lentil &amp; fennel soup</span></li></ul></div>
+<div id="menu"></div>
+<p style="text-align:center;margin:14px 0 4px"><button class="link" id="updbtn" type="button">Update plan</button></p>
 </section>
 <section class="tab" id="t1">
 <div class="stat"><b id="count">0/0</b><div class="prog"><i id="pbar"></i></div><button class="ic" id="copy" aria-label="Copy remaining items"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>
-<div class="add"><input id="newname" type="text" placeholder="Add an item" autocomplete="off" enterkeyhint="done"><select id="newcat" aria-label="Category"><option value="Fruit &amp; vegetables">Fruit &amp; veg</option><option value="Fish, meat &amp; plant proteins">Protein</option><option value="Dairy &amp; eggs">Dairy &amp; eggs</option><option value="Bread, grains &amp; pasta">Bread &amp; grains</option><option value="Pantry">Pantry</option><option value="Spices &amp; herbs – check before buying">Spices</option><option value="Home &amp; cleaning">Home &amp; cleaning</option><option value="Other">Other</option></select><button class="ic fill" id="addbtn" aria-label="Add item">+</button></div>
+<div class="add"><input id="newname" type="text" placeholder="Add an item" autocomplete="off" enterkeyhint="done"><select id="newcat" aria-label="Category"></select><button class="ic fill" id="addbtn" aria-label="Add item">+</button></div>
 <div id="list"></div>
 </section>
 <section class="tab" id="t2">
-<h2 class="pt">Recipes &amp; portions</h2>
-<p class="kcal pn">Quantities are for two. Calories and protein are per person.</p>
-<details><summary><b>Monday</b><span class="th">Lunch to go · cod dinner</span></summary>
-<div class="meal">Breakfast – Skyr, apple &amp; cinnamon <span class="kcal">~333 kcal · 25 g protein</span></div>
-<p class="ing">360 g skyr, 240 g apple, 50 g oats, 20 g walnuts, cinnamon</p>
-<ul class="steps"><li>Toast the oats and walnuts in a dry pan for 3 minutes.</li><li>Add the diced apple, cinnamon and cold skyr.</li></ul>
-<div class="meal">Lunch – Lemon chicken with barley &amp; fennel <span class="kcal">~577 kcal · 43 g protein</span></div>
-<p class="ing">90 g barley, 300 g chicken, 360 g fennel, 240 g carrots, 28 g olive oil, 60 g lemon, oregano</p>
-<ul class="steps"><li>Marinate the chicken for 20 minutes with lemon, oregano and half the oil.</li><li>Roast the fennel and carrots at 210°C for 25 minutes.</li><li>Boil the barley for 25–30 minutes, or as on the pack.</li><li>Pan-fry the chicken for 6–8 minutes per side, until 74°C in the centre.</li><li>Combine and cool before you carry it.</li></ul>
-<button class="cook" type="button" data-cook="mon-l">Mark as cooked</button>
-<div class="meal">Dinner – Stewed cod with chickpeas <span class="kcal">~483 kcal · 41 g protein</span></div>
-<p class="ing">280 g cod, 200 g chickpeas, 300 g passata, 200 g spinach, 16 g olive oil, 70 g wholemeal bread, 8 g garlic, chilli flakes</p>
-<ul class="steps"><li>Warm the garlic and chilli in the oil for 30 seconds.</li><li>Add the passata and chickpeas and simmer for 10 minutes.</li><li>Lay in the cod, cover and cook for 7–10 minutes, until 63°C.</li><li>Stir in the spinach and serve with toasted bread.</li></ul>
-<button class="cook" type="button" data-cook="mon-d">Mark as cooked</button>
-<p class="kcal">Daily total: ~1393 kcal · 109 g protein</p></details>
-<details><summary><b>Tuesday</b><span class="th">Holiday at home</span></summary>
-<p>Public holiday in Spain, so everything is cooked at home.</p>
-<div class="meal">Breakfast – Ricotta toast &amp; kiwi <span class="kcal">~303 kcal · 22 g protein</span></div>
-<p class="ing">50 g wholemeal bread, 160 g ricotta, 200 g kiwi, 200 g skyr, cinnamon</p>
-<ul class="steps"><li>Toast the bread and spread with ricotta and cinnamon.</li><li>Serve with kiwi and skyr.</li></ul>
-<div class="meal">Lunch – Lentil dal with tofu &amp; rice <span class="kcal">~708 kcal · 43 g protein</span></div>
-<p class="ing">320 g cooked lentils, 300 g tofu, 90 g rice, 200 g carrots, 200 g passata, 10 g olive oil, 16 g ginger, 100 g onion, cumin, turmeric, garam masala</p>
-<ul class="steps"><li>Toast the cumin, turmeric and garam masala in the oil for 30 seconds.</li><li>Add the onion and ginger for 4 minutes, then the carrots, passata and lentils for 15 minutes.</li><li>Brown the cubed tofu in a non-stick pan for 8 minutes.</li><li>Serve with rice boiled for 12 minutes.</li></ul>
-<button class="cook" type="button" data-cook="tue-l">Mark as cooked</button>
-<div class="meal">Dinner – Leek &amp; spinach frittata <span class="kcal">~389 kcal · 24 g protein</span></div>
-<p class="ing">4 eggs, 200 g spinach, 200 g leek, 20 g parmesan, 10 g olive oil, 50 g wholemeal bread, nutmeg</p>
-<ul class="steps"><li>Sweat the leek for 8 minutes with a little water and oil.</li><li>Add the spinach and the beaten eggs with nutmeg.</li><li>Cook covered on low heat for 8 minutes, then grill for 2 minutes until set.</li></ul>
-<button class="cook" type="button" data-cook="tue-d">Mark as cooked</button>
-<p class="kcal">Daily total: ~1400 kcal · 89 g protein</p></details>
-<details><summary><b>Wednesday</b><span class="th">Lunch to go · miso salmon</span></summary>
-<div class="meal">Breakfast – Yoghurt, banana &amp; almonds <span class="kcal">~321 kcal · 22 g protein</span></div>
-<p class="ing">400 g Greek yoghurt, 200 g banana, 4 g almonds, 40 g oats</p>
-<ul class="steps"><li>Toast the almonds for 2 minutes.</li><li>Slice the banana and mix with the yoghurt and oats.</li></ul>
-<div class="meal">Lunch – Bulgur with harissa seitan <span class="kcal">~544 kcal · 53 g protein</span></div>
-<p class="ing">90 g bulgur, 300 g seitan, 400 g courgettes, 200 g carrots, 10 g olive oil, 140 g Greek yoghurt, 60 g lemon, harissa, cumin</p>
-<ul class="steps"><li>Season the seitan with harissa, cumin and lemon for 15 minutes.</li><li>Sear on high heat for 5 minutes.</li><li>Roast the vegetables at 220°C for 20 minutes and cook the bulgur for 12 minutes.</li><li>Pack the lemon yoghurt separately.</li></ul>
-<button class="cook" type="button" data-cook="wed-l">Mark as cooked</button>
-<div class="meal">Dinner – Miso salmon with broccoli <span class="kcal">~526 kcal · 39 g protein</span></div>
-<p class="ing">280 g salmon, 440 g broccoli, 24 g miso, 10 g olive oil, 70 g wholemeal bread, 10 g ginger</p>
-<ul class="steps"><li>Mix the miso, ginger and water and brush on the salmon.</li><li>Bake at 190°C for 12–16 minutes, until 63°C.</li><li>Roast the broccoli with oil at 210°C for 20 minutes and serve with bread.</li></ul>
-<button class="cook" type="button" data-cook="wed-d">Mark as cooked</button>
-<p class="kcal">Daily total: ~1391 kcal · 114 g protein</p></details>
-<details><summary><b>Thursday</b><span class="th">Lunch to go · prawns</span></summary>
-<div class="meal">Breakfast – Skyr, pear &amp; cocoa <span class="kcal">~362 kcal · 28 g protein</span></div>
-<p class="ing">400 g skyr, 300 g pear, 50 g oats, 20 g almonds, bitter cocoa</p>
-<ul class="steps"><li>Mix the skyr and oats with bitter cocoa and a little water.</li><li>Top with pear and almonds.</li></ul>
-<div class="meal">Lunch – Pasta e fagioli with rosemary <span class="kcal">~570 kcal · 27 g protein</span></div>
-<p class="ing">90 g pasta, 360 g cooked beans, 240 g passata, 160 g carrots, 100 g onion, 10 g olive oil, 40 g parmesan, rosemary</p>
-<ul class="steps"><li>Soften the onion and carrots for 5 minutes.</li><li>Add the rosemary, passata, beans and water and simmer for 15 minutes.</li><li>Blend a third of the beans.</li><li>Cook the pasta separately until al dente, combine and finish with parmesan.</li><li>Keep the pasta separate if you carry it.</li></ul>
-<button class="cook" type="button" data-cook="thu-l">Mark as cooked</button>
-<div class="meal">Dinner – Prawns, courgettes &amp; yoghurt cream <span class="kcal">~461 kcal · 53 g protein</span></div>
-<p class="ing">360 g prawns, 440 g courgettes, 200 g Greek yoghurt, 110 g wholemeal bread, 10 g olive oil, 60 g lemon, 8 g garlic, paprika, mint</p>
-<ul class="steps"><li>Cut the courgettes into ribbons and sear for 5 minutes.</li><li>Sauté the prawns with garlic and paprika for 3–5 minutes, until opaque and cooked through.</li><li>Serve with lemon yoghurt, mint and bread.</li></ul>
-<button class="cook" type="button" data-cook="thu-d">Mark as cooked</button>
-<p class="kcal">Daily total: ~1393 kcal · 108 g protein</p></details>
-<details><summary><b>Friday</b><span class="th">Crispy tofu rice</span></summary>
-<div class="meal">Breakfast – Eggs, toast &amp; orange <span class="kcal">~317 kcal · 17 g protein</span></div>
-<p class="ing">4 eggs, 50 g wholemeal bread, 300 g orange, 6 g olive oil</p>
-<ul class="steps"><li>Scramble the eggs on low heat until just set.</li><li>Serve with toast and orange.</li></ul>
-<div class="meal">Lunch – Crispy rice with tofu &amp; broccoli <span class="kcal">~663 kcal · 41 g protein</span></div>
-<p class="ing">90 g rice, 400 g tofu, 360 g broccoli, 200 g carrots, 10 g tahini, 10 g olive oil, 24 g soy sauce, 16 g cornstarch</p>
-<ul class="steps"><li>Pat the tofu dry, toss with soy sauce and cornstarch and bake at 220°C for 25 minutes, turning halfway.</li><li>Boil the rice for 12 minutes and stir-fry the broccoli and carrots for 6 minutes.</li><li>Whisk the tahini with water and lemon.</li></ul>
-<button class="cook" type="button" data-cook="fri-l">Mark as cooked</button>
-<div class="meal">Dinner – Baked ricotta with mushrooms <span class="kcal">~434 kcal · 28 g protein</span></div>
-<p class="ing">300 g ricotta, 400 g mushrooms, 200 g spinach, 50 g wholemeal bread, 10 g olive oil, 20 g parmesan, thyme</p>
-<ul class="steps"><li>Bake the ricotta with thyme and parmesan at 200°C for 20 minutes.</li><li>Sear the mushrooms on high heat for 7 minutes without crowding.</li><li>Add the spinach for 2 minutes and serve with bread.</li></ul>
-<button class="cook" type="button" data-cook="fri-d">Mark as cooked</button>
-<p class="kcal">Daily total: ~1414 kcal · 86 g protein</p></details>
-<details><summary><b>Saturday</b><span class="th">Chicken cacciatore</span></summary>
-<div class="meal">Breakfast – Kiwi porridge <span class="kcal">~372 kcal · 28 g protein</span></div>
-<p class="ing">80 g oats, 300 ml semi-skimmed milk, 300 g skyr, 200 g kiwi</p>
-<ul class="steps"><li>Cook the oats and milk for 5 minutes, stirring.</li><li>Off the heat, stir in the skyr and top with kiwi.</li></ul>
-<div class="meal">Lunch – Chicken cacciatore with bulgur <span class="kcal">~526 kcal · 55 g protein</span></div>
-<p class="ing">360 g chicken, 90 g bulgur, 360 g passata, 300 g mushrooms, 120 g onion, 10 g olive oil, rosemary and bay</p>
-<ul class="steps"><li>Brown the chicken for 5 minutes per side.</li><li>Add the onion, mushrooms, rosemary and passata.</li><li>Cover and cook for 15–20 minutes, until 74°C.</li><li>Cook the bulgur with water and a bay leaf for 12 minutes, fluff and serve with the sauce.</li></ul>
-<button class="cook" type="button" data-cook="sat-l">Mark as cooked</button>
-<div class="meal">Dinner – Warm hummus &amp; eggs <span class="kcal">~487 kcal · 26 g protein</span></div>
-<p class="ing">300 g chickpeas, 4 eggs, 4 g tahini, 300 g carrots, 10 g olive oil, 60 g lemon, cumin</p>
-<ul class="steps"><li>Roast the carrots at 210°C for 25 minutes.</li><li>Blend the chickpeas with tahini, lemon, cumin and warm water.</li><li>Boil the eggs for 10 minutes, peel and serve with the hummus.</li></ul>
-<button class="cook" type="button" data-cook="sat-d">Mark as cooked</button>
-<p class="kcal">Daily total: ~1385 kcal · 109 g protein</p></details>
-<details><summary><b>Sunday</b><span class="th">Seitan ragù &amp; lentil soup</span></summary>
-<div class="meal">Breakfast – Toast, skyr &amp; apple <span class="kcal">~299 kcal · 25 g protein</span></div>
-<p class="ing">50 g wholemeal bread, 400 g skyr, 300 g apple, 10 g walnuts, cinnamon</p>
-<ul class="steps"><li>Toast the bread and walnuts.</li><li>Serve with skyr, sliced apple and cinnamon.</li></ul>
-<div class="meal">Lunch – Pasta with white seitan ragù <span class="kcal">~552 kcal · 55 g protein</span></div>
-<p class="ing">90 g pasta, 320 g seitan, 300 g mushrooms, 160 g carrots, 100 g onion, 10 g olive oil, 20 g parmesan, sage</p>
-<ul class="steps"><li>Chop the seitan and mushrooms and sear on high heat for 7 minutes.</li><li>Add the onion, carrot, sage and a little water and cook for 12 minutes.</li><li>Toss al dente pasta with the ragù and pasta water and finish with parmesan.</li></ul>
-<button class="cook" type="button" data-cook="sun-l">Mark as cooked</button>
-<div class="meal">Dinner – Lentil &amp; fennel soup <span class="kcal">~547 kcal · 32 g protein</span></div>
-<p class="ing">360 g cooked lentils, 360 g fennel, 160 g leek, 200 g passata, 10 g olive oil, 80 g wholemeal bread, 160 g Greek yoghurt, cumin, bay</p>
-<ul class="steps"><li>Sweat the leek and fennel for 6 minutes.</li><li>Add the lentils, passata, water, bay and cumin and simmer for 20 minutes.</li><li>Blend half and finish with yoghurt and croutons.</li></ul>
-<button class="cook" type="button" data-cook="sun-d">Mark as cooked</button>
-<p class="kcal">Daily total: ~1398 kcal · 112 g protein</p></details>
+<div id="rec"></div>
 </section>
 </main>
 <nav class="tabs">
@@ -236,97 +145,93 @@ body.tr .trk{display:block}
 <button data-t="2"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>Recipes</button>
 </nav>
 <div id="hist" hidden><div class="hin"><div class="hh"><b>History</b><button class="x" id="histx" type="button" aria-label="Close">×</button></div><p class="kcal" id="histtot"></p><div id="histlist"></div><button class="link" id="histcopy" type="button">Copy as text</button></div></div>
+<div id="upd" hidden><div class="hin"><div class="hh"><b>Update plan</b><button class="x" id="updx" type="button" aria-label="Close">×</button></div>
+<p class="kcal">Paste the text ChatGPT gave you for the new week.</p>
+<textarea id="updtxt" placeholder="Paste here" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<p id="updmsg"></p><div class="btnrow"><button class="pill fill" id="updload" type="button">Load plan</button></div></div></div>
 <div id="toast"></div>
 <div id="a2hs" hidden><span>Tap <b>Share</b>, then <b>Add to Home Screen</b></span><button id="a2hsx" type="button">Got it</button></div>
 <script>
-const DATA={
-"Fruit & vegetables": [
-"1 garlic bulb",
-"2 oranges",
-"2 bananas",
-"800 g broccoli",
-"1.5 kg carrots",
-"3 onions",
-"2 fennel bulbs",
-"1 kg mushrooms",
-"4 kiwis",
-"3 lemons",
-"4 apples",
-"2 pears",
-"2 leeks",
-"600 g spinach",
-"Fresh ginger",
-"4 courgettes"
-],
-"Fish, meat & plant proteins": [
-"2 jars cooked chickpeas (about 500 g)",
-"1 jar cooked white beans (about 400 g)",
-"360 g prawns",
-"2 jars cooked lentils (about 700 g)",
-"280 g cod",
-"660 g chicken breast",
-"280 g salmon",
-"620 g seitan",
-"700 g firm tofu",
-"12 eggs"
-],
-"Dairy & eggs": [
-"300 ml semi-skimmed milk",
-"100 g parmesan",
-"500 g ricotta",
-"1.7 kg skyr",
-"900 g Greek yoghurt"
-],
-"Bread, grains & pasta": [
-"250 g rolled oats",
-"180 g bulgur",
-"90 g barley",
-"1 wholemeal loaf (about 600 g)",
-"180 g pasta",
-"180 g rice"
-],
-"Pantry": [
-"2 bottles passata (about 1.3 kg)",
-"Extra virgin olive oil",
-"Cornstarch",
-"25 g almonds",
-"30 g walnuts",
-"Tahini",
-"White miso paste",
-"Soy sauce"
-],
-"Spices & herbs – check before buying": [
-"Cinnamon",
-"Bitter cocoa",
-"Oregano",
-"Chilli flakes",
-"Cumin",
-"Turmeric",
-"Garam masala",
-"Nutmeg",
-"Harissa",
-"Paprika",
-"Rosemary, mint, thyme, sage and bay",
-"Salt and pepper"
-]
-};
-const USE={"1.7 kg skyr": "Mon · Tue · Thu · Sat · Sun", "4 apples": "Apple skyr · Apple toast", "250 g rolled oats": "Mon · Wed · Thu · Sat", "30 g walnuts": "Apple skyr · Apple toast", "Cinnamon": "Mon · Tue · Sun", "90 g barley": "Lemon chicken", "660 g chicken breast": "Lemon chicken · Cacciatore", "2 fennel bulbs": "Lemon chicken · Lentil soup", "1.5 kg carrots": "Most recipes", "Extra virgin olive oil": "Most recipes", "3 lemons": "Mon · Wed · Thu · Sat", "Oregano": "Lemon chicken", "280 g cod": "Cod & chickpeas", "2 jars cooked chickpeas (about 500 g)": "Cod & chickpeas · Hummus & eggs", "2 bottles passata (about 1.3 kg)": "Mon · Tue · Thu · Sat · Sun", "600 g spinach": "Mon · Tue · Fri", "1 wholemeal loaf (about 600 g)": "Most recipes", "1 garlic bulb": "Cod & chickpeas · Garlic prawns", "Chilli flakes": "Cod & chickpeas", "500 g ricotta": "Ricotta toast · Baked ricotta", "4 kiwis": "Ricotta toast · Kiwi porridge", "2 jars cooked lentils (about 700 g)": "Lentil dal · Lentil soup", "700 g firm tofu": "Lentil dal · Crispy tofu rice", "180 g rice": "Lentil dal · Crispy tofu rice", "Fresh ginger": "Lentil dal · Miso salmon", "3 onions": "Tue · Thu · Sat · Sun", "Cumin": "Tue · Wed · Sat · Sun", "Turmeric": "Lentil dal", "Garam masala": "Lentil dal", "12 eggs": "Tue · Fri · Sat", "2 leeks": "Leek frittata · Lentil soup", "100 g parmesan": "Tue · Thu · Fri · Sun", "Nutmeg": "Leek frittata", "900 g Greek yoghurt": "Wed · Thu · Sun", "2 bananas": "Banana yoghurt", "25 g almonds": "Banana yoghurt · Pear skyr", "180 g bulgur": "Harissa seitan · Cacciatore", "620 g seitan": "Harissa seitan · Seitan ragù", "4 courgettes": "Harissa seitan · Garlic prawns", "Harissa": "Harissa seitan", "280 g salmon": "Miso salmon", "800 g broccoli": "Miso salmon · Crispy tofu rice", "White miso paste": "Miso salmon", "2 pears": "Pear skyr", "Bitter cocoa": "Pear skyr", "180 g pasta": "Pasta e fagioli · Seitan ragù", "1 jar cooked white beans (about 400 g)": "Pasta e fagioli", "Rosemary, mint, thyme, sage and bay": "Most recipes", "360 g prawns": "Garlic prawns", "Paprika": "Garlic prawns", "2 oranges": "Eggs & toast", "Tahini": "Crispy tofu rice · Hummus & eggs", "Soy sauce": "Crispy tofu rice", "Cornstarch": "Crispy tofu rice", "1 kg mushrooms": "Fri · Sat · Sun", "300 ml semi-skimmed milk": "Kiwi porridge"};
-const KEY="meal-plan-w50",$=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
-let st=jget(KEY,{}),ck=jget(KEY+"-cooked",{}),cu=jget(KEY+"-custom",[]),basketOpen=jget(KEY+"-open","0")==="1";
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const E=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],DAYL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const monOf=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const wnum=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+const DEFAULT_PLAN={"version":1,"start":"2026-12-07","servings":2,"shopping":[{"category":"Fruit & vegetables","items":[{"id":"garlic","name":"1 garlic bulb"},{"id":"oranges","name":"2 oranges"},{"id":"bananas","name":"2 bananas"},{"id":"broccoli","name":"800 g broccoli"},{"id":"carrots","name":"1.5 kg carrots"},{"id":"onions","name":"3 onions"},{"id":"fennel","name":"2 fennel bulbs"},{"id":"mushrooms","name":"1 kg mushrooms"},{"id":"kiwis","name":"4 kiwis"},{"id":"lemons","name":"3 lemons"},{"id":"apples","name":"4 apples"},{"id":"pears","name":"2 pears"},{"id":"leeks","name":"2 leeks"},{"id":"spinach","name":"600 g spinach"},{"id":"fresh-ginger","name":"Fresh ginger"},{"id":"courgettes","name":"4 courgettes"}]},{"category":"Fish, meat & plant proteins","items":[{"id":"cooked-chickpeas","name":"2 jars cooked chickpeas (about 500 g)"},{"id":"cooked-white-beans","name":"1 jar cooked white beans (about 400 g)"},{"id":"prawns","name":"360 g prawns"},{"id":"cooked-lentils","name":"2 jars cooked lentils (about 700 g)"},{"id":"cod","name":"280 g cod"},{"id":"chicken-breast","name":"660 g chicken breast"},{"id":"salmon","name":"280 g salmon"},{"id":"seitan","name":"620 g seitan"},{"id":"firm-tofu","name":"700 g firm tofu"},{"id":"eggs","name":"12 eggs"}]},{"category":"Dairy & eggs","items":[{"id":"ml-semi-skimmed","name":"300 ml semi-skimmed milk"},{"id":"parmesan","name":"100 g parmesan"},{"id":"ricotta","name":"500 g ricotta"},{"id":"skyr","name":"1.7 kg skyr"},{"id":"greek-yoghurt","name":"900 g Greek yoghurt"}]},{"category":"Bread, grains & pasta","items":[{"id":"rolled-oats","name":"250 g rolled oats"},{"id":"bulgur","name":"180 g bulgur"},{"id":"barley","name":"90 g barley"},{"id":"wholemeal","name":"1 wholemeal loaf (about 600 g)"},{"id":"pasta","name":"180 g pasta"},{"id":"rice","name":"180 g rice"}]},{"category":"Pantry","items":[{"id":"passata","name":"2 bottles passata (about 1.3 kg)"},{"id":"extra-virgin-olive","name":"Extra virgin olive oil","staple":true},{"id":"cornstarch","name":"Cornstarch"},{"id":"almonds","name":"25 g almonds"},{"id":"walnuts","name":"30 g walnuts"},{"id":"tahini","name":"Tahini"},{"id":"white-miso-paste","name":"White miso paste"},{"id":"soy-sauce","name":"Soy sauce"}]},{"category":"Spices & herbs – check before buying","items":[{"id":"cinnamon","name":"Cinnamon"},{"id":"bitter-cocoa","name":"Bitter cocoa"},{"id":"oregano","name":"Oregano"},{"id":"chilli-flakes","name":"Chilli flakes"},{"id":"cumin","name":"Cumin"},{"id":"turmeric","name":"Turmeric"},{"id":"garam-masala","name":"Garam masala"},{"id":"nutmeg","name":"Nutmeg"},{"id":"harissa","name":"Harissa"},{"id":"paprika","name":"Paprika"},{"id":"rosemary-mint-thyme","name":"Rosemary, mint, thyme, sage and bay"},{"id":"salt-and-pepper","name":"Salt and pepper","staple":true}]}],"days":[{"date":"2026-12-07","theme":"Lunch to go · cod dinner","meals":[{"type":"breakfast","name":"Skyr, apple & cinnamon","short":"Apple skyr","kcal":333,"protein":25,"ingredients":[{"text":"360 g skyr","item":"skyr"},{"text":"240 g apple","item":"apples"},{"text":"50 g oats","item":"rolled-oats"},{"text":"20 g walnuts","item":"walnuts"},{"text":"cinnamon","item":"cinnamon"}],"steps":["Toast the oats and walnuts in a dry pan for 3 minutes.","Add the diced apple, cinnamon and cold skyr."]},{"type":"lunch","name":"Lemon chicken with barley & fennel","short":"Lemon chicken","tag":"to go","kcal":577,"protein":43,"ingredients":[{"text":"90 g barley","item":"barley"},{"text":"300 g chicken","item":"chicken-breast"},{"text":"360 g fennel","item":"fennel"},{"text":"240 g carrots","item":"carrots"},{"text":"28 g olive oil","item":"extra-virgin-olive"},{"text":"60 g lemon","item":"lemons"},{"text":"oregano","item":"oregano"}],"steps":["Marinate the chicken for 20 minutes with lemon, oregano and half the oil.","Roast the fennel and carrots at 210°C for 25 minutes.","Boil the barley for 25–30 minutes, or as on the pack.","Pan-fry the chicken for 6–8 minutes per side, until 74°C in the centre.","Combine and cool before you carry it."]},{"type":"dinner","name":"Stewed cod with chickpeas","short":"Cod & chickpeas","kcal":483,"protein":41,"ingredients":[{"text":"280 g cod","item":"cod"},{"text":"200 g chickpeas","item":"cooked-chickpeas"},{"text":"300 g passata","item":"passata"},{"text":"200 g spinach","item":"spinach"},{"text":"16 g olive oil","item":"extra-virgin-olive"},{"text":"70 g wholemeal bread","item":"wholemeal"},{"text":"8 g garlic","item":"garlic"},{"text":"chilli flakes","item":"chilli-flakes"}],"steps":["Warm the garlic and chilli in the oil for 30 seconds.","Add the passata and chickpeas and simmer for 10 minutes.","Lay in the cod, cover and cook for 7–10 minutes, until 63°C.","Stir in the spinach and serve with toasted bread."]}]},{"date":"2026-12-08","theme":"Holiday at home","note":"Public holiday in Spain, so everything is cooked at home.","meals":[{"type":"breakfast","name":"Ricotta toast & kiwi","short":"Ricotta toast","kcal":303,"protein":22,"ingredients":[{"text":"50 g wholemeal bread","item":"wholemeal"},{"text":"160 g ricotta","item":"ricotta"},{"text":"200 g kiwi","item":"kiwis"},{"text":"200 g skyr","item":"skyr"},{"text":"cinnamon","item":"cinnamon"}],"steps":["Toast the bread and spread with ricotta and cinnamon.","Serve with kiwi and skyr."]},{"type":"lunch","name":"Lentil dal with tofu & rice","short":"Lentil dal","kcal":708,"protein":43,"ingredients":[{"text":"320 g cooked lentils","item":"cooked-lentils"},{"text":"300 g tofu","item":"firm-tofu"},{"text":"90 g rice","item":"rice"},{"text":"200 g carrots","item":"carrots"},{"text":"200 g passata","item":"passata"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"16 g ginger","item":"fresh-ginger"},{"text":"100 g onion","item":"onions"},{"text":"cumin","item":"cumin"},{"text":"turmeric","item":"turmeric"},{"text":"garam masala","item":"garam-masala"}],"steps":["Toast the cumin, turmeric and garam masala in the oil for 30 seconds.","Add the onion and ginger for 4 minutes, then the carrots, passata and lentils for 15 minutes.","Brown the cubed tofu in a non-stick pan for 8 minutes.","Serve with rice boiled for 12 minutes."]},{"type":"dinner","name":"Leek & spinach frittata","short":"Leek frittata","kcal":389,"protein":24,"ingredients":[{"text":"4 eggs","item":"eggs"},{"text":"200 g spinach","item":"spinach"},{"text":"200 g leek","item":"leeks"},{"text":"20 g parmesan","item":"parmesan"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"50 g wholemeal bread","item":"wholemeal"},{"text":"nutmeg","item":"nutmeg"}],"steps":["Sweat the leek for 8 minutes with a little water and oil.","Add the spinach and the beaten eggs with nutmeg.","Cook covered on low heat for 8 minutes, then grill for 2 minutes until set."]}]},{"date":"2026-12-09","theme":"Lunch to go · miso salmon","meals":[{"type":"breakfast","name":"Yoghurt, banana & almonds","short":"Banana yoghurt","kcal":321,"protein":22,"ingredients":[{"text":"400 g Greek yoghurt","item":"greek-yoghurt"},{"text":"200 g banana","item":"bananas"},{"text":"4 g almonds","item":"almonds"},{"text":"40 g oats","item":"rolled-oats"}],"steps":["Toast the almonds for 2 minutes.","Slice the banana and mix with the yoghurt and oats."]},{"type":"lunch","name":"Bulgur with harissa seitan","short":"Harissa seitan","tag":"to go","kcal":544,"protein":53,"ingredients":[{"text":"90 g bulgur","item":"bulgur"},{"text":"300 g seitan","item":"seitan"},{"text":"400 g courgettes","item":"courgettes"},{"text":"200 g carrots","item":"carrots"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"140 g Greek yoghurt","item":"greek-yoghurt"},{"text":"60 g lemon","item":"lemons"},{"text":"harissa","item":"harissa"},{"text":"cumin","item":"cumin"}],"steps":["Season the seitan with harissa, cumin and lemon for 15 minutes.","Sear on high heat for 5 minutes.","Roast the vegetables at 220°C for 20 minutes and cook the bulgur for 12 minutes.","Pack the lemon yoghurt separately."]},{"type":"dinner","name":"Miso salmon with broccoli","short":"Miso salmon","kcal":526,"protein":39,"ingredients":[{"text":"280 g salmon","item":"salmon"},{"text":"440 g broccoli","item":"broccoli"},{"text":"24 g miso","item":"white-miso-paste"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"70 g wholemeal bread","item":"wholemeal"},{"text":"10 g ginger","item":"fresh-ginger"}],"steps":["Mix the miso, ginger and water and brush on the salmon.","Bake at 190°C for 12–16 minutes, until 63°C.","Roast the broccoli with oil at 210°C for 20 minutes and serve with bread."]}]},{"date":"2026-12-10","theme":"Lunch to go · prawns","meals":[{"type":"breakfast","name":"Skyr, pear & cocoa","short":"Pear skyr","kcal":362,"protein":28,"ingredients":[{"text":"400 g skyr","item":"skyr"},{"text":"300 g pear","item":"pears"},{"text":"50 g oats","item":"rolled-oats"},{"text":"20 g almonds","item":"almonds"},{"text":"bitter cocoa","item":"bitter-cocoa"}],"steps":["Mix the skyr and oats with bitter cocoa and a little water.","Top with pear and almonds."]},{"type":"lunch","name":"Pasta e fagioli with rosemary","short":"Pasta e fagioli","tag":"to go","kcal":570,"protein":27,"ingredients":[{"text":"90 g pasta","item":"pasta"},{"text":"360 g cooked beans","item":"cooked-white-beans"},{"text":"240 g passata","item":"passata"},{"text":"160 g carrots","item":"carrots"},{"text":"100 g onion","item":"onions"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"40 g parmesan","item":"parmesan"},{"text":"rosemary","item":"rosemary-mint-thyme"}],"steps":["Soften the onion and carrots for 5 minutes.","Add the rosemary, passata, beans and water and simmer for 15 minutes.","Blend a third of the beans.","Cook the pasta separately until al dente, combine and finish with parmesan.","Keep the pasta separate if you carry it."]},{"type":"dinner","name":"Prawns, courgettes & yoghurt cream","short":"Garlic prawns","kcal":461,"protein":53,"ingredients":[{"text":"360 g prawns","item":"prawns"},{"text":"440 g courgettes","item":"courgettes"},{"text":"200 g Greek yoghurt","item":"greek-yoghurt"},{"text":"110 g wholemeal bread","item":"wholemeal"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"60 g lemon","item":"lemons"},{"text":"8 g garlic","item":"garlic"},{"text":"paprika","item":"paprika"},{"text":"mint","item":"rosemary-mint-thyme"}],"steps":["Cut the courgettes into ribbons and sear for 5 minutes.","Sauté the prawns with garlic and paprika for 3–5 minutes, until opaque and cooked through.","Serve with lemon yoghurt, mint and bread."]}]},{"date":"2026-12-11","theme":"Crispy tofu rice","meals":[{"type":"breakfast","name":"Eggs, toast & orange","short":"Eggs & toast","kcal":317,"protein":17,"ingredients":[{"text":"4 eggs","item":"eggs"},{"text":"50 g wholemeal bread","item":"wholemeal"},{"text":"300 g orange","item":"oranges"},{"text":"6 g olive oil","item":"extra-virgin-olive"}],"steps":["Scramble the eggs on low heat until just set.","Serve with toast and orange."]},{"type":"lunch","name":"Crispy rice with tofu & broccoli","short":"Crispy tofu rice","kcal":663,"protein":41,"ingredients":[{"text":"90 g rice","item":"rice"},{"text":"400 g tofu","item":"firm-tofu"},{"text":"360 g broccoli","item":"broccoli"},{"text":"200 g carrots","item":"carrots"},{"text":"10 g tahini","item":"tahini"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"24 g soy sauce","item":"soy-sauce"},{"text":"16 g cornstarch","item":"cornstarch"}],"steps":["Pat the tofu dry, toss with soy sauce and cornstarch and bake at 220°C for 25 minutes, turning halfway.","Boil the rice for 12 minutes and stir-fry the broccoli and carrots for 6 minutes.","Whisk the tahini with water and lemon."]},{"type":"dinner","name":"Baked ricotta with mushrooms","short":"Baked ricotta","kcal":434,"protein":28,"ingredients":[{"text":"300 g ricotta","item":"ricotta"},{"text":"400 g mushrooms","item":"mushrooms"},{"text":"200 g spinach","item":"spinach"},{"text":"50 g wholemeal bread","item":"wholemeal"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"20 g parmesan","item":"parmesan"},{"text":"thyme","item":"rosemary-mint-thyme"}],"steps":["Bake the ricotta with thyme and parmesan at 200°C for 20 minutes.","Sear the mushrooms on high heat for 7 minutes without crowding.","Add the spinach for 2 minutes and serve with bread."]}]},{"date":"2026-12-12","theme":"Chicken cacciatore","meals":[{"type":"breakfast","name":"Kiwi porridge","short":"Kiwi porridge","kcal":372,"protein":28,"ingredients":[{"text":"80 g oats","item":"rolled-oats"},{"text":"300 ml semi-skimmed milk","item":"ml-semi-skimmed"},{"text":"300 g skyr","item":"skyr"},{"text":"200 g kiwi","item":"kiwis"}],"steps":["Cook the oats and milk for 5 minutes, stirring.","Off the heat, stir in the skyr and top with kiwi."]},{"type":"lunch","name":"Chicken cacciatore with bulgur","short":"Cacciatore","kcal":526,"protein":55,"ingredients":[{"text":"360 g chicken","item":"chicken-breast"},{"text":"90 g bulgur","item":"bulgur"},{"text":"360 g passata","item":"passata"},{"text":"300 g mushrooms","item":"mushrooms"},{"text":"120 g onion","item":"onions"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"rosemary and bay","item":"rosemary-mint-thyme"}],"steps":["Brown the chicken for 5 minutes per side.","Add the onion, mushrooms, rosemary and passata.","Cover and cook for 15–20 minutes, until 74°C.","Cook the bulgur with water and a bay leaf for 12 minutes, fluff and serve with the sauce."]},{"type":"dinner","name":"Warm hummus & eggs","short":"Hummus & eggs","kcal":487,"protein":26,"ingredients":[{"text":"300 g chickpeas","item":"cooked-chickpeas"},{"text":"4 eggs","item":"eggs"},{"text":"4 g tahini","item":"tahini"},{"text":"300 g carrots","item":"carrots"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"60 g lemon","item":"lemons"},{"text":"cumin","item":"cumin"}],"steps":["Roast the carrots at 210°C for 25 minutes.","Blend the chickpeas with tahini, lemon, cumin and warm water.","Boil the eggs for 10 minutes, peel and serve with the hummus."]}]},{"date":"2026-12-13","theme":"Seitan ragù & lentil soup","meals":[{"type":"breakfast","name":"Toast, skyr & apple","short":"Apple toast","kcal":299,"protein":25,"ingredients":[{"text":"50 g wholemeal bread","item":"wholemeal"},{"text":"400 g skyr","item":"skyr"},{"text":"300 g apple","item":"apples"},{"text":"10 g walnuts","item":"walnuts"},{"text":"cinnamon","item":"cinnamon"}],"steps":["Toast the bread and walnuts.","Serve with skyr, sliced apple and cinnamon."]},{"type":"lunch","name":"Pasta with white seitan ragù","short":"Seitan ragù","kcal":552,"protein":55,"ingredients":[{"text":"90 g pasta","item":"pasta"},{"text":"320 g seitan","item":"seitan"},{"text":"300 g mushrooms","item":"mushrooms"},{"text":"160 g carrots","item":"carrots"},{"text":"100 g onion","item":"onions"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"20 g parmesan","item":"parmesan"},{"text":"sage","item":"rosemary-mint-thyme"}],"steps":["Chop the seitan and mushrooms and sear on high heat for 7 minutes.","Add the onion, carrot, sage and a little water and cook for 12 minutes.","Toss al dente pasta with the ragù and pasta water and finish with parmesan."]},{"type":"dinner","name":"Lentil & fennel soup","short":"Lentil soup","kcal":547,"protein":32,"ingredients":[{"text":"360 g cooked lentils","item":"cooked-lentils"},{"text":"360 g fennel","item":"fennel"},{"text":"160 g leek","item":"leeks"},{"text":"200 g passata","item":"passata"},{"text":"10 g olive oil","item":"extra-virgin-olive"},{"text":"80 g wholemeal bread","item":"wholemeal"},{"text":"160 g Greek yoghurt","item":"greek-yoghurt"},{"text":"cumin","item":"cumin"},{"text":"bay","item":"rosemary-mint-thyme"}],"steps":["Sweat the leek and fennel for 6 minutes.","Add the lentils, passata, water, bay and cumin and simmer for 20 minutes.","Blend half and finish with yoghurt and croutons."]}]}]};
+let PLAN,KEY,st={},ck={},cu=[],basketOpen=false,DATA={},USE={},RECIPE={},base=[],byId={},wk=[];
 const obj=x=>(x&&typeof x==="object"&&!Array.isArray(x))?JSON.parse(JSON.stringify(x)):{};
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+"-cooked",JSON.stringify(ck));localStorage.setItem(KEY+"-custom",JSON.stringify(cu))}catch(e){}};
+const persist=()=>{jset(KEY,st);jset(KEY+"-cooked",ck);jset(KEY+"-custom",cu)};
 const save=()=>{persist();if(window.__push)window.__push()};
 window.__state=()=>({ticks:st,cooked:ck,custom:cu});
 window.__hasData=()=>Object.keys(st).length+Object.keys(ck).length+cu.length>0;
-window.__apply=d=>{st=obj(d.ticks);ck=obj(d.cooked);cu=Array.isArray(d.custom)?d.custom:Object.values(d.custom||{});persist();render();renderCook()};
-const CATS=[...Object.keys(DATA),"Home & cleaning","Other"];
-const base=[];let n=0;for(const g of Object.keys(DATA))for(const it of DATA[g])base.push({id:"i"+(n++),name:it,g});
+window.__planStart=()=>PLAN.start;
+window.__apply=d=>{if(!d||d.v!==4)d={};st=obj(d.ticks);ck=obj(d.cooked);cu=Array.isArray(d.custom)?d.custom:Object.values(d.custom||{});persist();render();renderCook()};
+function parsePlan(txt){
+ const t=String(txt).trim().replace(/```(?:json)?/gi,""),a=t.indexOf("{"),b=t.lastIndexOf("}");
+ if(a<0||b<a)return{error:"I can’t find a plan here. Paste the whole text from ChatGPT."};
+ let p;try{p=JSON.parse(t.slice(a,b+1))}catch(e){return{error:"That isn’t valid JSON ("+e.message+"). Ask ChatGPT to give you the plan again."}}
+ const D=/^\d{4}-\d{2}-\d{2}$/;
+ if(!D.test(p.start||""))return{error:"The plan needs a \"start\" date like 2026-12-14."};
+ if(!Array.isArray(p.shopping)||!p.shopping.length)return{error:"The plan needs a \"shopping\" list."};
+ if(!Array.isArray(p.days)||!p.days.length)return{error:"The plan needs \"days\"."};
+ p.servings=+p.servings||2;const ids=new Set();
+ for(const c of p.shopping){if(!c.category||!Array.isArray(c.items))return{error:"Every shopping category needs a \"category\" and \"items\"."};
+  for(const i of c.items){if(!i.id||!i.name)return{error:"Every shopping item needs an \"id\" and a \"name\"."};if(ids.has(i.id))return{error:"Two shopping items share the id \""+i.id+"\"."};ids.add(i.id)}}
+ for(const d of p.days){if(!D.test(d.date||"")||!Array.isArray(d.meals))return{error:"Every day needs a \"date\" and \"meals\"."};
+  for(const m of d.meals)if(!["breakfast","lunch","dinner"].includes(m.type)||!m.name)return{error:"Every meal needs a type (breakfast, lunch or dinner) and a name."}}
+ p.days.sort((x,y)=>x.date<y.date?-1:1);const bad=[];
+ p.days.forEach(d=>d.meals.forEach(m=>(m.ingredients||[]).forEach(g=>{if(g.item&&!ids.has(g.item))bad.push(g.item)})));
+ return{plan:p,warn:[...new Set(bad)]};
+}
+function build(p){
+ PLAN=p;KEY="meal-plan-"+p.start;base=[];DATA={};byId={};RECIPE={};USE={};
+ p.shopping.forEach(c=>{DATA[c.category]=c.items.map(i=>i.name);c.items.forEach(i=>{const o={id:i.id,name:i.name,g:c.category,staple:!!i.staple};base.push(o);byId[i.id]=o})});
+ const use={};
+ p.days.forEach(d=>d.meals.forEach(m=>{const cid=d.date+"-"+m.type;
+  (m.ingredients||[]).forEach(g=>{const o=byId[g.item];if(!o)return;(use[o.id]=use[o.id]||[]).push({d:d.date,s:m.short||m.name});
+   if(m.type!=="breakfast"&&!o.staple){const r=RECIPE[cid]=RECIPE[cid]||[];if(!r.includes(o.id))r.push(o.id)}})}));
+ base.forEach(o=>{const u=use[o.id];if(!u)return;const nm=[...new Set(u.map(x=>x.s))],dd=[...new Set(u.map(x=>DAYS[pd(x.d).getDay()]))];
+  USE[o.id]=(o.staple||dd.length>5)?"Most recipes":nm.length<=2?nm.join(" · "):dd.join(" · ")});
+ wk=p.days.map(d=>d.date);
+ st=jget(KEY,{});ck=jget(KEY+"-cooked",{});cu=jget(KEY+"-custom",[]);basketOpen=localStorage.getItem(KEY+"-open")==="1";
+ renderHeader();renderMenu();renderRecipes();
+ $("newcat").innerHTML=[...Object.keys(DATA),"Home & cleaning","Other"].map(c=>'<option value="'+E(c)+'">'+E(c.split(" – ")[0])+'</option>').join("");
+ render();renderCook();renderTrack();
+ if(window.__sub)window.__sub(p.start);
+}
+function renderHeader(){const s=pd(wk[0]),e=pd(wk[wk.length-1]);
+ $("wk").innerHTML="<b>Week "+wnum(s)+"</b><span>"+s.getDate()+(s.getMonth()!==e.getMonth()?" "+MON[s.getMonth()]:"")+" – "+e.getDate()+" "+MON[e.getMonth()]+"</span>"}
+function renderMenu(){
+ $("menu").innerHTML=PLAN.days.map(d=>{const dt=pd(d.date);
+  return '<div class="day" data-date="'+d.date+'"><h4>'+DAYS[dt.getDay()]+'<small>'+dt.getDate()+'</small></h4><ul>'+["breakfast","lunch","dinner"].map(t=>{
+   const m=d.meals.find(x=>x.type===t),lab=t[0].toUpperCase()+t.slice(1);
+   if(!m)return '<li class="dash"><i>'+lab+'</i>–</li>';
+   const out=!(m.ingredients&&m.ingredients.length);
+   return '<li class="'+(out?"g":"")+'"'+(t!=="breakfast"&&!out?' data-cook="'+d.date+"-"+t+'"':"")+'><i>'+lab+'</i><span>'+E(m.name)+(m.tag?'<em>'+E(m.tag)+'</em>':"")+'</span></li>'}).join("")+'</ul></div>'}).join("");
+ document.querySelectorAll(".day").forEach(d=>{const b=document.createElement("button");b.type="button";b.className="trk";b.dataset.d=d.dataset.date;b.setAttribute("aria-label","Followed the plan");
+  b.onclick=()=>{tk[b.dataset.d]?delete tk[b.dataset.d]:tk[b.dataset.d]=1;jset("meal-track",tk);renderTrack()};d.querySelector("h4").appendChild(b)});
+ const dt=new Date();document.querySelectorAll(".day").forEach(d=>d.classList.toggle("today",d.dataset.date===ymd(dt)));
+}
+function renderRecipes(){
+ $("rec").innerHTML='<h2 class="pt">Recipes &amp; portions</h2><p class="kcal pn">Quantities are for '+PLAN.servings+'. Calories and protein are per person.</p>'+PLAN.days.map(d=>{
+  const dt=pd(d.date);let k=0,p=0;
+  const body=d.meals.map(m=>{const lab=m.type[0].toUpperCase()+m.type.slice(1),has=m.ingredients&&m.ingredients.length;k+=m.kcal||0;p+=m.protein||0;
+   return '<div class="meal">'+lab+' – '+E(m.name)+(m.kcal?' <span class="kcal">~'+m.kcal+' kcal'+(m.protein?' · '+m.protein+' g protein':"")+'</span>':"")+'</div>'+
+    (has?'<p class="ing">'+m.ingredients.map(g=>E(g.text)).join(", ")+'</p>':"")+
+    (m.steps&&m.steps.length?'<ul class="steps">'+m.steps.map(x=>'<li>'+E(x)+'</li>').join("")+'</ul>':"")+
+    (has&&m.type!=="breakfast"?'<button class="cook" type="button" data-cook="'+d.date+"-"+m.type+'">Mark as cooked</button>':"")}).join("");
+  return '<details><summary><b>'+DAYL[dt.getDay()]+'</b><span class="th">'+E(d.theme||"")+'</span></summary>'+(d.note?'<p>'+E(d.note)+'</p>':"")+body+(k?'<p class="kcal">Daily total: ~'+k+' kcal'+(p?' · '+p+' g protein':"")+'</p>':"")+'</details>'}).join("");
+}
+const CATS=()=>[...Object.keys(DATA),"Home & cleaning","Other"];
 const all=()=>[...base,...cu.map(c=>({id:c.id,name:c.name,g:c.g,custom:1}))];
 function row(o,done){
  const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=done;
  const s=document.createElement("span");s.className="it";const nm=document.createElement("span");nm.className="nm";nm.textContent=o.name;s.appendChild(nm);
- if(USE[o.name]){const m=document.createElement("small");m.textContent=USE[o.name];s.appendChild(m)}
+ if(USE[o.id]){const m=document.createElement("small");m.textContent=USE[o.id];s.appendChild(m)}
  c.onchange=()=>{c.checked?st[o.id]=1:delete st[o.id];save();render()};
  l.append(c,s);
  if(o.custom){const x=document.createElement("button");x.type="button";x.className="x";x.textContent="×";x.setAttribute("aria-label","Remove");x.onclick=e=>{e.preventDefault();cu=cu.filter(k=>k.id!==o.id);delete st[o.id];save();render()};l.appendChild(x)}
@@ -335,16 +240,26 @@ function row(o,done){
 function card(t,cls){const g=document.createElement("div");g.className="grp"+(cls?" "+cls:"");const h=document.createElement("h3");h.textContent=t;g.appendChild(h);return g}
 function render(){
  const box=$("list"),A=all();box.textContent="";
- for(const g of CATS){const left=A.filter(o=>o.g===g&&!st[o.id]);if(!left.length)continue;const c=card(g);left.forEach(o=>c.appendChild(row(o,false)));box.appendChild(c)}
+ for(const g of CATS()){const left=A.filter(o=>o.g===g&&!st[o.id]);if(!left.length)continue;const c=card(g);left.forEach(o=>c.appendChild(row(o,false)));box.appendChild(c)}
  const done=A.filter(o=>st[o.id]);
- if(done.length===A.length){const p=document.createElement("p");p.className="kcal";p.style.textAlign="center";p.textContent="Everything’s in the basket.";box.appendChild(p)}
+ if(A.length&&done.length===A.length){const p=document.createElement("p");p.className="kcal";p.style.textAlign="center";p.textContent="Everything’s in the basket.";box.appendChild(p)}
  if(done.length){
   const c=card("In the basket · "+done.length,"done"),h=c.firstChild;h.className="tog";h.onclick=()=>{basketOpen=!basketOpen;try{localStorage.setItem(KEY+"-open",basketOpen?"1":"0")}catch(e){}render()};
   if(basketOpen){done.forEach(o=>c.appendChild(row(o,true)));const b=document.createElement("button");b.type="button";b.className="link";b.textContent="Untick all";b.onclick=()=>{st={};save();render()};c.appendChild(b)}else c.classList.add("shut");
   box.appendChild(c)}
  $("count").textContent=done.length+"/"+A.length;$("pbar").style.width=(A.length?100*done.length/A.length:0)+"%";
- $("badge").textContent=A.length-done.length||"";
- renderNeed();
+ $("badge").textContent=A.length-done.length||"";renderNeed();
+}
+const miss=id=>(RECIPE[id]||[]).filter(i=>!st[i]).map(i=>byId[i].name);
+function renderNeed(){
+ document.querySelectorAll("li[data-cook]").forEach(li=>{const m=miss(li.dataset.cook);let e=li.querySelector(".need");
+  if(!m.length){if(e)e.remove();return}
+  if(!e){e=document.createElement("span");e.className="need";li.appendChild(e)}e.textContent=m.length;e.title="Still to buy: "+m.join(", ")});
+ document.querySelectorAll("button.cook").forEach(b=>{let p=b.previousElementSibling;if(!p||!p.classList.contains("tobuy")){p=document.createElement("p");p.className="tobuy";b.before(p)}
+  const m=ck[b.dataset.cook]?[]:miss(b.dataset.cook);p.hidden=!m.length;p.textContent=m.length?"Still to buy: "+m.join(", "):""});
+ document.querySelectorAll("details").forEach(d=>{const set=new Set();d.querySelectorAll("button.cook").forEach(b=>{if(!ck[b.dataset.cook])miss(b.dataset.cook).forEach(n=>set.add(n))});
+  let e=d.querySelector("summary .need");if(!set.size){if(e)e.remove();return}
+  if(!e){e=document.createElement("span");e.className="need";d.querySelector("summary .th").after(e)}e.textContent=set.size;e.title="Still to buy: "+[...set].join(", ")});
 }
 function renderCook(){
  document.querySelectorAll("[data-cook]").forEach(e=>{const on=!!ck[e.dataset.cook];if(e.tagName==="BUTTON"){e.classList.toggle("on",on);e.textContent=on?"✓ Cooked":"Mark as cooked"}else e.classList.toggle("done",on)});
@@ -352,64 +267,28 @@ function renderCook(){
   const k=bs.filter(b=>ck[b.dataset.cook]).length;e.textContent=!bs.length||!k?"":k===bs.length?"✓ cooked":k+"/"+bs.length});
  renderNeed();
 }
-document.querySelectorAll("button.cook").forEach(b=>b.onclick=()=>{ck[b.dataset.cook]?delete ck[b.dataset.cook]:ck[b.dataset.cook]=1;save();renderCook()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.cook");if(!b)return;const c=b.dataset.cook;ck[c]?delete ck[c]:ck[c]=1;save();renderCook()});
 const add=()=>{const i=$("newname"),v=i.value.trim();if(!v)return;cu.push({id:"c"+Date.now().toString(36),name:v,g:$("newcat").value});i.value="";save();render()};
 $("addbtn").onclick=add;$("newname").onkeydown=e=>{if(e.key==="Enter")add()};
 $("copy").onclick=function(){
- let t="";for(const g of CATS){const l=all().filter(o=>o.g===g&&!st[o.id]);if(l.length)t+=g+"\n"+l.map(o=>"- "+o.name).join("\n")+"\n\n"}
+ let t="";for(const g of CATS()){const l=all().filter(o=>o.g===g&&!st[o.id]);if(l.length)t+=g+"\n"+l.map(o=>"- "+o.name).join("\n")+"\n\n"}
  const ico=this.innerHTML,ok=()=>{this.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';setTimeout(()=>this.innerHTML=ico,1500)};
  const fb=()=>{try{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok()}catch(e){}};
  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
 };
-/* tabs: tap the bar or swipe sideways */
 let cur=0;const tabs=document.querySelectorAll(".tabs button");
-function show(i,dir){cur=i;document.documentElement.style.setProperty("--sx",(dir<0?-14:14)+"px");document.querySelectorAll(".tab").forEach((t,k)=>t.classList.toggle("on",k===i));tabs.forEach((b,k)=>b.classList.toggle("on",k===i));scrollTo(0,0);try{localStorage.setItem(KEY+"-tab",i)}catch(e){}}
+function show(i,dir){cur=i;document.documentElement.style.setProperty("--sx",(dir<0?-14:14)+"px");document.querySelectorAll(".tab").forEach((t,k)=>t.classList.toggle("on",k===i));tabs.forEach((b,k)=>b.classList.toggle("on",k===i));scrollTo(0,0);try{localStorage.setItem("meal-tab",i)}catch(e){}}
 tabs.forEach((b,k)=>b.onclick=()=>show(k,k>cur?1:-1));
 let x0=0,y0=0;
 addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45){const k=cur+(dx<0?1:-1);if(k>=0&&k<3)show(k,dx<0?1:-1)}},{passive:true});
-const t0=+jget(KEY+"-tab",0);if(t0>0&&t0<3)show(t0,1);
-const dt=new Date(),iso=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
-document.querySelectorAll(".day").forEach(d=>d.classList.toggle("today",d.dataset.date===iso));
-const RECIPE={"mon-l": ["90 g barley", "660 g chicken breast", "2 fennel bulbs", "1.5 kg carrots", "3 lemons", "Oregano"], "mon-d": ["280 g cod", "2 jars cooked chickpeas (about 500 g)", "2 bottles passata (about 1.3 kg)", "600 g spinach", "1 wholemeal loaf (about 600 g)", "1 garlic bulb", "Chilli flakes"], "tue-l": ["2 jars cooked lentils (about 700 g)", "700 g firm tofu", "180 g rice", "1.5 kg carrots", "2 bottles passata (about 1.3 kg)", "Fresh ginger", "3 onions", "Cumin", "Turmeric", "Garam masala"], "tue-d": ["12 eggs", "600 g spinach", "2 leeks", "100 g parmesan", "1 wholemeal loaf (about 600 g)", "Nutmeg"], "wed-l": ["180 g bulgur", "620 g seitan", "4 courgettes", "1.5 kg carrots", "900 g Greek yoghurt", "3 lemons", "Harissa", "Cumin"], "wed-d": ["280 g salmon", "800 g broccoli", "White miso paste", "1 wholemeal loaf (about 600 g)", "Fresh ginger"], "thu-l": ["180 g pasta", "1 jar cooked white beans (about 400 g)", "2 bottles passata (about 1.3 kg)", "1.5 kg carrots", "3 onions", "100 g parmesan", "Rosemary, mint, thyme, sage and bay"], "thu-d": ["360 g prawns", "4 courgettes", "900 g Greek yoghurt", "1 wholemeal loaf (about 600 g)", "3 lemons", "1 garlic bulb", "Paprika", "Rosemary, mint, thyme, sage and bay"], "fri-l": ["180 g rice", "700 g firm tofu", "800 g broccoli", "1.5 kg carrots", "Tahini", "Soy sauce", "Cornstarch"], "fri-d": ["500 g ricotta", "1 kg mushrooms", "600 g spinach", "1 wholemeal loaf (about 600 g)", "100 g parmesan", "Rosemary, mint, thyme, sage and bay"], "sat-l": ["660 g chicken breast", "180 g bulgur", "2 bottles passata (about 1.3 kg)", "1 kg mushrooms", "3 onions", "Rosemary, mint, thyme, sage and bay"], "sat-d": ["2 jars cooked chickpeas (about 500 g)", "12 eggs", "Tahini", "1.5 kg carrots", "3 lemons", "Cumin"], "sun-l": ["180 g pasta", "620 g seitan", "1 kg mushrooms", "1.5 kg carrots", "3 onions", "100 g parmesan", "Rosemary, mint, thyme, sage and bay"], "sun-d": ["2 jars cooked lentils (about 700 g)", "2 fennel bulbs", "2 leeks", "2 bottles passata (about 1.3 kg)", "1 wholemeal loaf (about 600 g)", "900 g Greek yoghurt", "Cumin", "Rosemary, mint, thyme, sage and bay"]};
-const BASKET='<svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7L4 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>';
-const byName={};base.forEach(o=>byName[o.name]=o.id);
-const miss=id=>(RECIPE[id]||[]).filter(n=>byName[n]&&!st[byName[n]]);
-function renderNeed(){
- document.querySelectorAll("li[data-cook]").forEach(li=>{
-  const m=miss(li.dataset.cook);let e=li.querySelector(".need");
-  if(!m.length){if(e)e.remove();return}
-  if(!e){e=document.createElement("span");e.className="need";li.appendChild(e)}
-  e.innerHTML=BASKET+m.length;e.title="Still to buy: "+m.join(", ");
- });
- document.querySelectorAll("button.cook").forEach(b=>{
-  let p=b.previousElementSibling;if(!p||!p.classList.contains("tobuy")){p=document.createElement("p");p.className="tobuy";b.before(p)}
-  const m=ck[b.dataset.cook]?[]:miss(b.dataset.cook);p.hidden=!m.length;p.textContent=m.length?"Still to buy: "+m.join(", "):"";
- });
- document.querySelectorAll("details").forEach(d=>{
-  const set=new Set();d.querySelectorAll("button.cook").forEach(b=>{if(!ck[b.dataset.cook])miss(b.dataset.cook).forEach(n=>set.add(n))});
-  let e=d.querySelector("summary .need");
-  if(!set.size){if(e)e.remove();return}
-  if(!e){e=document.createElement("span");e.className="need";d.querySelector("summary .th").after(e)}
-  e.innerHTML=BASKET+set.size;e.title="Still to buy: "+[...set].join(", ");
- });
-}
 let tk=jget("meal-track",{}),trOn=localStorage.getItem("meal-track-on")==="1";
-const wk=[...document.querySelectorAll(".day")].map(d=>d.dataset.date);
 function renderTrack(){
- document.body.classList.toggle("tr",trOn);
- const L=$("trkline");L.hidden=!trOn;
+ document.body.classList.toggle("tr",trOn);$("trkline").hidden=!trOn;
  document.querySelectorAll(".trk").forEach(b=>b.classList.toggle("on",!!tk[b.dataset.d]));
  $("trktxt").textContent="Followed the plan · "+wk.filter(d=>tk[d]).length+"/"+wk.length;
 }
-document.querySelectorAll(".day").forEach(d=>{const b=document.createElement("button");b.type="button";b.className="trk";b.dataset.d=d.dataset.date;b.setAttribute("aria-label","Followed the plan");
- b.onclick=()=>{tk[b.dataset.d]?delete tk[b.dataset.d]:tk[b.dataset.d]=1;try{localStorage.setItem("meal-track",JSON.stringify(tk))}catch(e){}renderTrack()};d.querySelector("h4").appendChild(b)});
-function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1400)}
-const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
-const monOf=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
-const wnum=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1500)}
 function weeks(){
  const ms=new Set([ymd(monOf(pd(wk[0])))]);Object.keys(tk).forEach(k=>ms.add(ymd(monOf(pd(k)))));
  return [...ms].sort().reverse().map(m=>{const s=pd(m),e=new Date(s);e.setDate(e.getDate()+6);
@@ -429,29 +308,40 @@ $("histcopy").onclick=function(){
  const fb=()=>{try{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok()}catch(e){}};
  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
 };
-/* long-press the week title to show or hide the tracker (kept on this phone only) */
-(()=>{let t;const h=document.querySelector(".top b");
+(()=>{let t;const h=document.querySelector(".top");
  const go=()=>{trOn=!trOn;try{localStorage.setItem("meal-track-on",trOn?"1":"0")}catch(e){}renderTrack();toast(trOn?"Tracker on":"Tracker off")};
- const a=()=>{t=setTimeout(go,800)},z=()=>clearTimeout(t);
+ const a=e=>{if(e.target.closest("#wk"))t=setTimeout(go,800)},z=()=>clearTimeout(t);
  h.addEventListener("touchstart",a,{passive:true});h.addEventListener("touchend",z);h.addEventListener("touchmove",z);
- h.addEventListener("mousedown",a);h.addEventListener("mouseup",z);h.addEventListener("mouseleave",z);h.addEventListener("contextmenu",e=>e.preventDefault())})();
-renderTrack();
-render();renderCook();
+ h.addEventListener("mousedown",a);h.addEventListener("mouseup",z);h.addEventListener("mouseleave",z);h.addEventListener("contextmenu",e=>{if(e.target.closest("#wk"))e.preventDefault()})})();
+window.__setPlan=txt=>{const r=parsePlan(txt);if(r.error)return;if(JSON.stringify(r.plan)===JSON.stringify(PLAN))return;jset("meal-plan-cache",r.plan);build(r.plan)};
+$("updbtn").onclick=()=>{$("updmsg").textContent="";$("updtxt").value="";$("upd").hidden=false};
+$("updx").onclick=()=>{$("upd").hidden=true};
+$("updload").onclick=()=>{const r=parsePlan($("updtxt").value);if(r.error){$("updmsg").textContent=r.error;return}
+ jset("meal-plan-cache",r.plan);build(r.plan);let ok=false;
+ try{if(window.__pushPlan){window.__pushPlan(JSON.stringify(r.plan));ok=true}}catch(e){}
+ $("upd").hidden=true;show(0,-1);toast(ok?"Plan loaded":"Plan loaded on this phone only");
+ if(r.warn.length)setTimeout(()=>toast("Not matched: "+r.warn.slice(0,3).join(", ")),1700)};
+const cached=jget("meal-plan-cache",null);build(cached&&cached.start&&cached.days&&cached.shopping?cached:DEFAULT_PLAN);
+const t0=+(localStorage.getItem("meal-tab")||0);if(t0>0&&t0<3)show(t0,1);
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 try{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches,h=$("a2hs");
  if(ios&&!sa&&localStorage.getItem("a2hs-seen")!=="1"){h.hidden=false;$("a2hsx").onclick=()=>{h.hidden=true;try{localStorage.setItem("a2hs-seen","1")}catch(e){}}}}catch(e){}
 </script>
 <script type="module">
 const cfg={apiKey:"AIzaSyDv_MoADs2pSnW_uLxgttswsfWutMSQr3A",authDomain:"groceries-24256.firebaseapp.com",databaseURL:"https://groceries-24256-default-rtdb.europe-west1.firebasedatabase.app",projectId:"groceries-24256",storageBucket:"groceries-24256.firebasestorage.app",messagingSenderId:"281847521470",appId:"1:281847521470:web:08f1fd09cdc83568e7feef"};
-/* Realtime Database rules: { "rules": { "mealplan": { "week1": { ".read": true, ".write": true } } } } */
+/* Realtime Database rules: { "rules": { "mealplan": { ".read": true, ".write": true } } } */
 const say=t=>{const e=document.getElementById("sync");e.textContent=t==="Synced"?"":t;e.className="sync"+(t==="Synced"?"":" off");e.title=t};
 try{
  const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
  const {getDatabase,ref,onValue,set}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
- const db=getDatabase(initializeApp(cfg)),r=ref(db,"mealplan/week1");
- window.__push=()=>set(r,{u:Date.now(),v:4,...window.__state()}).catch(()=>say("Offline"));
+ const db=getDatabase(initializeApp(cfg));let un=null;
+ window.__pushPlan=txt=>set(ref(db,"mealplan/plan"),{u:Date.now(),json:txt});
+ window.__sub=start=>{if(un)un();const r=ref(db,"mealplan/state/"+start);
+  window.__push=()=>set(r,{u:Date.now(),v:4,...window.__state()}).catch(()=>say("Offline"));
+  un=onValue(r,s=>{if(s.exists())window.__apply(s.val()||{});else if(window.__hasData())window.__push()},()=>say("Offline"))};
  onValue(ref(db,".info/connected"),s=>say(s.val()?"Synced":"Offline"));
- onValue(r,s=>{if(s.exists()){const d=s.val()||{};window.__apply(d.v===4?d:{})}else if(window.__hasData())window.__push()},()=>say("Offline"));
+ window.__sub(window.__planStart());
+ onValue(ref(db,"mealplan/plan"),s=>{if(s.exists()){const d=s.val()||{};if(d.json)window.__setPlan(d.json)}},()=>say("Offline"));
 }catch(e){say("Offline")}
 </script>
 </body>
