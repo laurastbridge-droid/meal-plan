@@ -128,7 +128,7 @@ body.tr .trk{display:block}
 <h2 class="pt">Weekly menu</h2>
 <p class="kcal pn" id="trkline" hidden><span id="trktxt"></span> · <button class="link" id="histbtn" type="button">History</button></p>
 <div id="menu"></div>
-<p style="text-align:center;margin:14px 0 4px"><button class="link" id="updbtn" type="button">Update plan</button></p>
+<p style="text-align:center;margin:14px 0 4px"><button class="link" id="updbtn" type="button">Update plan</button> · <button class="link" id="household-pair" type="button">Connect Game on</button></p>
 </section>
 <section class="tab" id="t1">
 <div class="stat"><b id="count">0/0</b><div class="prog"><i id="pbar"></i></div><button class="ic" id="copy" aria-label="Copy remaining items"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>
@@ -169,14 +169,15 @@ const save=()=>{persist();if(window.__push)window.__push()};
 window.__state=()=>({ticks:st,cooked:ck,custom:cu});
 window.__hasData=()=>Object.keys(st).length+Object.keys(ck).length+cu.length>0;
 window.__planStart=()=>PLAN.start;
+window.__backupLocal=()=>jset("meal-local-backup-"+PLAN.start,{plan:PLAN,...window.__state()});
 window.__apply=d=>{if(!d||d.v!==4)d={};st=obj(d.ticks);ck=obj(d.cooked);cu=Array.isArray(d.custom)?d.custom:Object.values(d.custom||{});persist();render();renderCook()};
 function parsePlan(txt){
  const t=String(txt).trim().replace(/```(?:json)?/gi,""),a=t.indexOf("{"),b=t.lastIndexOf("}");
  if(a<0||b<a)return{error:"I can’t find a plan here. Paste the whole text from ChatGPT."};
- let p;try{p=JSON.parse(t.slice(a,b+1))}catch(e){return{error:"That isn’t valid JSON ("+e.message+"). Ask ChatGPT to give you the plan again."}}
+ let p;try{p=JSON.parse(t.slice(a,b+1));if(p.mealPlan)p=p.mealPlan}catch(e){return{error:"That isn’t valid JSON ("+e.message+"). Ask ChatGPT to give you the plan again."}}
  const D=/^\d{4}-\d{2}-\d{2}$/;
  if(!D.test(p.start||""))return{error:"The plan needs a \"start\" date like 2026-12-14."};
- if(!Array.isArray(p.shopping)||!p.shopping.length)return{error:"The plan needs a \"shopping\" list."};
+ if(!Array.isArray(p.shopping))return{error:"The plan needs a \"shopping\" list."};
  if(!Array.isArray(p.days)||!p.days.length)return{error:"The plan needs \"days\"."};
  p.servings=+p.servings||2;const ids=new Set();
  for(const c of p.shopping){if(!c.category||!Array.isArray(c.items))return{error:"Every shopping category needs a \"category\" and \"items\"."};
@@ -316,10 +317,12 @@ $("histcopy").onclick=function(){
 window.__setPlan=txt=>{const r=parsePlan(txt);if(r.error)return;if(JSON.stringify(r.plan)===JSON.stringify(PLAN))return;jset("meal-plan-cache",r.plan);build(r.plan)};
 $("updbtn").onclick=()=>{$("updmsg").textContent="";$("updtxt").value="";$("upd").hidden=false};
 $("updx").onclick=()=>{$("upd").hidden=true};
-$("updload").onclick=()=>{const r=parsePlan($("updtxt").value);if(r.error){$("updmsg").textContent=r.error;return}
- jset("meal-plan-cache",r.plan);build(r.plan);let ok=false;
- try{if(window.__pushPlan){window.__pushPlan(JSON.stringify(r.plan));ok=true}}catch(e){}
- $("upd").hidden=true;show(0,-1);toast(ok?"Plan loaded":"Plan loaded on this phone only");
+$("updload").onclick=async()=>{const r=parsePlan($("updtxt").value);if(r.error){$("updmsg").textContent=r.error;return}
+ try{
+  if(window.__pushPlan){await window.__pushPlan(r.plan);toast("Household plan updated")}
+  else{jset("meal-plan-cache",r.plan);build(r.plan);toast("Plan loaded on this device only")}
+ }catch(e){$("updmsg").textContent=e.message;return}
+ $("upd").hidden=true;show(0,-1);
  if(r.warn.length)setTimeout(()=>toast("Not matched: "+r.warn.slice(0,3).join(", ")),1700)};
 const cached=jget("meal-plan-cache",null);build(cached&&cached.start&&cached.days&&cached.shopping?cached:DEFAULT_PLAN);
 const t0=+(localStorage.getItem("meal-tab")||0);if(t0>0&&t0<3)show(t0,1);
@@ -328,21 +331,107 @@ try{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=navigator.standal
  if(ios&&!sa&&localStorage.getItem("a2hs-seen")!=="1"){h.hidden=false;$("a2hsx").onclick=()=>{h.hidden=true;try{localStorage.setItem("a2hs-seen","1")}catch(e){}}}}catch(e){}
 </script>
 <script type="module">
-const cfg={apiKey:"AIzaSyDv_MoADs2pSnW_uLxgttswsfWutMSQr3A",authDomain:"groceries-24256.firebaseapp.com",databaseURL:"https://groceries-24256-default-rtdb.europe-west1.firebasedatabase.app",projectId:"groceries-24256",storageBucket:"groceries-24256.firebasestorage.app",messagingSenderId:"281847521470",appId:"1:281847521470:web:08f1fd09cdc83568e7feef"};
-/* Realtime Database rules: { "rules": { "mealplan": { ".read": true, ".write": true } } } */
-const say=t=>{const e=document.getElementById("sync");e.textContent=t==="Synced"?"":t;e.className="sync"+(t==="Synced"?"":" off");e.title=t};
-try{
- const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
- const {getDatabase,ref,onValue,set}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
- const db=getDatabase(initializeApp(cfg));let un=null;
- window.__pushPlan=txt=>set(ref(db,"mealplan/plan"),{u:Date.now(),json:txt});
- window.__sub=start=>{if(un)un();const r=ref(db,"mealplan/state/"+start);
-  window.__push=()=>set(r,{u:Date.now(),v:4,...window.__state()}).catch(()=>say("Offline"));
-  un=onValue(r,s=>{if(s.exists())window.__apply(s.val()||{});else if(window.__hasData())window.__push()},()=>say("Offline"))};
- onValue(ref(db,".info/connected"),s=>say(s.val()?"Synced":"Offline"));
- window.__sub(window.__planStart());
- onValue(ref(db,"mealplan/plan"),s=>{if(s.exists()){const d=s.val()||{};if(d.json)window.__setPlan(d.json)}},()=>say("Offline"));
-}catch(e){say("Offline")}
+import {householdPlan} from './household-schema.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getDatabase,ref,get,set,update,remove,runTransaction,onValue} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+// Same project as Game on, but a separate anonymous user and household-only database paths.
+const cfg={apiKey:"AIzaSyDVep03uhZ6WN1mXmFqPR8LSbyUTFpQCWM",authDomain:"game-on-5db89.firebaseapp.com",databaseURL:"https://game-on-5db89-default-rtdb.europe-west1.firebasedatabase.app",projectId:"game-on-5db89",storageBucket:"game-on-5db89.firebasestorage.app",messagingSenderId:"184782707977",appId:"1:184782707977:web:8b627163f1b1e59b9207d8"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getDatabase(app);
+const pairButton=document.getElementById('household-pair');
+const say=t=>{const e=document.getElementById("sync");e.textContent=t;e.className="sync"+(t==="Synced"?"":" off");e.title=t};
+let owner=null,stopPlan=null,stopState=null,activeStart=null,lastState=null,stateStart=null;
+const storageKey=()=> 'game-on-household-'+auth.currentUser?.uid;
+const r=p=>ref(db,'households/'+owner+'/'+p);
+const obj=x=>x&&typeof x==='object'?x:{};
+const copy=x=>JSON.parse(JSON.stringify(x));
+function disconnect(){
+ if(stopPlan)stopPlan();if(stopState)stopState();
+ stopPlan=stopState=null;owner=null;activeStart=null;lastState=null;stateStart=null;
+ window.__push=window.__sub=window.__pushPlan=null;
+ pairButton.textContent='Connect Game on';
+}
+function subscribeState(start){
+ if(start!==activeStart)return;
+ if(stopState&&stateStart===start)return;
+ if(stopState)stopState();stateStart=start;
+ lastState=null;
+ const stateRef=r('state/'+start);
+ stopState=onValue(stateRef,s=>{
+  if(start!==activeStart)return;
+  if(s.exists()){
+   const value=s.val();lastState=copy({ticks:obj(value.ticks),cooked:obj(value.cooked),custom:Object.values(value.custom||{})});
+   window.__apply({v:4,...lastState});
+  }else if(lastState===null){
+   // A new shared week starts with this device's cached grocery/cooking state.
+   lastState={ticks:{},cooked:{},custom:[]};window.__push();
+  }
+ },()=>say('Household sync unavailable'));
+ window.__push=async()=>{
+  if(start!==activeStart||!lastState)return;
+  const next=copy(window.__state()),changes={};
+  for(const key of ['ticks','cooked','custom']){
+   const map=x=>key==='custom'?Object.fromEntries((x||[]).map(v=>[v.id,v])):obj(x);
+   const before=map(lastState[key]),after=map(next[key]);
+   for(const id of new Set([...Object.keys(before),...Object.keys(after)])){
+    if(!/^[a-zA-Z0-9_-]+$/.test(id))continue;
+    if(JSON.stringify(before[id])!==JSON.stringify(after[id]))changes[key+'/'+id]=after[id]??null;
+   }
+  }
+  if(!Object.keys(changes).length)return;
+  lastState=next;
+  try{await update(stateRef,{...changes,v:4,u:Date.now()});say('Synced')}
+  catch(e){lastState=null;say('Sync failed — local copy kept')}
+ };
+}
+function connect(id){
+ disconnect();owner=id;pairButton.textContent='Household connected';
+ window.__backupLocal();
+ window.__sub=subscribeState;
+ window.__pushPlan=async p=>{
+  const clean=householdPlan(p);
+  if(!activeStart||clean.start!==activeStart)throw Error('Import a new week from Game on. Here you can update the current shared week.');
+  await set(r('plan'),{u:Date.now(),start:clean.start,json:JSON.stringify(clean)});
+ };
+ stopPlan=onValue(r('plan'),s=>{
+  if(!s.exists()){say('Waiting for Game on');return}
+  try{
+   const clean=householdPlan(JSON.parse(s.val().json));
+   activeStart=clean.start;
+   window.__setPlan(JSON.stringify(clean));subscribeState(clean.start);
+   say('Synced');
+  }catch(e){say('Invalid shared plan')}
+ },()=>{disconnect();say('Pairing required or rules not deployed')});
+}
+async function pair(){
+ if(!auth.currentUser){alert('Connecting. Try again shortly.');return}
+ if(owner){if(confirm('Disconnect this device? Your locally cached week will remain.')){try{localStorage.removeItem(storageKey())}catch(e){}disconnect();say('Local only')}return}
+ const code=prompt('Enter the one-time household code from Game on (not the private profile code).')?.trim().toLowerCase();
+ if(!code)return;
+ if(!/^[a-f0-9]{32}$/.test(code)){alert('Invalid pairing code.');return}
+ try{
+  const uid=auth.currentUser.uid,invite=ref(db,'householdInvites/'+code);
+  let snapshot=await get(invite);
+  const old=snapshot.val();
+  if(!old||old.expiresAt<=Date.now()||(old.claimedBy&&old.claimedBy!==uid))throw Error('Expired or used code. Request a new code.');
+  if(old.claimedBy!==uid){
+   const result=await runTransaction(invite,v=>v&&!v.claimedBy&&v.expiresAt>Date.now()?{...v,claimedBy:uid}:undefined);
+   if(!result.committed)throw Error('Code already used.');
+   snapshot=result.snapshot;
+  }
+  const i=snapshot.val();
+  await set(ref(db,'households/'+i.owner+'/members/'+uid),code);
+  await remove(invite).catch(()=>{});
+  localStorage.setItem(storageKey(),i.owner);
+  connect(i.owner);
+ }catch(e){say('Not connected');alert('Pairing failed: '+e.message)}
+}
+pairButton.onclick=pair;
+onAuthStateChanged(auth,async user=>{
+ disconnect();
+ if(!user){try{await signInAnonymously(auth)}catch(e){say('Local only — sign-in failed')}return}
+ let saved=null;try{saved=localStorage.getItem(storageKey())}catch(e){}if(saved)connect(saved);else say('Local only');
+});
 </script>
 </body>
 </html>
